@@ -79,12 +79,6 @@ def translate (δ : VariableDecomposition V) :
       let d ← decomposePath δ P
       let d' ← decomposePath δ Q
       return if d.steps = d'.steps then ⋁ B ∈ d.blocks.zip d'.blocks, ∼(B.1 ≐ B.2) else ⊤
-  | true, .atom (.pathIsLin P) => do
-      let d ← decomposePath δ P
-      return if d.rest.isEmpty then ⊤ else ⊥
-  | false, .atom (.pathIsLin P) => do
-      let d ← decomposePath δ P
-      return if d.rest.isEmpty then ⊥ else ⊤
   | true, .atom (.treeWalk P T ℓ) => do
       let Y ← normalize (← decomposePath δ P)
       return T ⊢ Y.last ⇝ ℓ ⋏ ⋀ Yᵢ ∈ Y.prefixes, T[Yᵢ] ∶ .dirc

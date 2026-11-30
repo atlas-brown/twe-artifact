@@ -19,6 +19,9 @@ structure Vars where
 inductive Path (Γ : Type) (V : Vars) where
   | nil
   | letter (a : Γ)
+  | empty
+  | self
+  | parent
   | var (x : V.Path)
   | loc (l : V.Loc)
   | concat (p q : Path Γ V)
@@ -31,7 +34,7 @@ inductive Atom (Γ : Type) (V : Vars) where
   | pathEq (p q : Path Γ V)
   | treeWalk (p : Path Γ V) (τ : V.Tree) (l : V.Loc)
 
-/-- A formula of word equations with tree walks (§5.1). -/
+/-- A formula of word equations with tree walks (§5.2). -/
 abbrev Formula (Γ : Type) (V : Vars) := Accordion.Formula (Atom Γ V)
 
 scoped notation:60 p:61 " ≐ " q:61 => Accordion.Formula.atom (Atom.pathEq p q)
@@ -49,6 +52,9 @@ namespace Model
 def evalPath (m : Model Γ V) : Path Γ V → Accordion.Path Γ
   | .nil => ε
   | .letter a => (a : Accordion.Path Γ)
+  | .empty => (ϵ : Accordion.Component Γ)
+  | .self => (∙ : Accordion.Component Γ)
+  | .parent => (‥ : Accordion.Component Γ)
   | .var x => m.σPath x
   | .loc l => m.σLoc l
   | .concat p q => m.evalPath p ++ m.evalPath q

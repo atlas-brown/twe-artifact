@@ -19,7 +19,7 @@ theorem soundness :
       ((c, ς) ⟶* (c', ς')) :=
   smultistep_sound
 
-/-- Completeness of the symbolic semantics (§4.2, Theorem 1). -/
+/-- Completeness of the symbolic semantics (§4.2, Theorem 2). -/
 theorem completeness [TWE.Vars.Comparable V] [TWE.Vars.Unbounded V] :
     m.WF → (m ⊫ sς) → ⟦sς⟧ m = some ς → ((c, ς) ⟶* (c', ς')) →
       ∃ sς', ((c, sς) ⇝* (c', sς')) ∧

@@ -10,6 +10,7 @@ import Accordion
 #print axioms Accordion.WE.Len.toTWE_equisat
 #print axioms Accordion.WE.Len.toTWE_toNorm_equisat
 #print axioms Accordion.WE.Len.toTWE_toWalk_equisat
+#print axioms Accordion.WE.Norm.toWalk_equisat
 #print axioms Accordion.TWE.Linear.toWE_equisat
 #print axioms Accordion.WE.Formula.sat?_iff
 #print axioms Accordion.TWE.Linear.sat?_iff

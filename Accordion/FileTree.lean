@@ -60,7 +60,7 @@ def compose : Ctx Γ → Ctx Γ → Ctx Γ
   | .hole, C' => C'
   | .node δ a C, C' => .node δ a (C.compose C')
 
-/-- The path from the root to the hole of a context (Fig. 4). -/
+/-- The path from the root to the hole of a context. -/
 def path : Ctx Γ → Path Γ
   | .hole => .nil
   | .node _ a C => (a : Path Γ) ++ C.path

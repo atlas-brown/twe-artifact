@@ -19,8 +19,8 @@ namespace Bounded
 
 namespace ToLinear
 
-open Linear.ToWE (WordModel)
-open scoped Accordion.Formula Linear.ToWE.WordModel
+open Linear.ToWE (FlatModel)
+open scoped Accordion.Formula Linear.ToWE.FlatModel
 
 variable {Γ : Type} {V : TWE.Vars}
 
@@ -38,11 +38,11 @@ def blocksPath (w : List Γ) : List (Step × List Γ) → Accordion.Path Γ
   | [] => Path.descend w
   | (C, w') :: r => Path.descend w ++ .init C.toComponent ++ blocksPath w' r
 
-def Decomposition.restWords [Ord Γ] (M : WordModel Γ V) (d : Decomposition Γ V) :
+def Decomposition.restWords [Ord Γ] (M : FlatModel Γ V) (d : Decomposition Γ V) :
     List (Step × List Γ) :=
   d.rest.map fun p ↦ (p.1, M.evalPath p.2)
 
-def Decomposition.eval [Ord Γ] (M : WordModel Γ V) (d : Decomposition Γ V) : Accordion.Path Γ :=
+def Decomposition.eval [Ord Γ] (M : FlatModel Γ V) (d : Decomposition Γ V) : Accordion.Path Γ :=
   blocksPath (M.evalPath d.first) (d.restWords M)
 
 def Decomposition.HasLinearConstants (d : Decomposition Γ V) : Prop :=
@@ -51,7 +51,7 @@ def Decomposition.HasLinearConstants (d : Decomposition Γ V) : Prop :=
 /-- The source model of `M` under `δ`: a path variable `X` denotes `X₀ C₁ X₁ ⋯ Cₘ Xₘ` for the
 blocks that `δ` gives it. -/
 def sourceModel [Ord Γ] [TWE.Vars.Comparable V] (δ : VariableDecomposition V)
-    (M : WordModel Γ V) : TWE.Model Γ V where
+    (M : FlatModel Γ V) : TWE.Model Γ V where
   σName := M.σName
   σComp x := match δ.component x with
     | .name => .name (M.σComp x)
@@ -88,14 +88,14 @@ def IsDir [Ord Γ] (base : FileTree Γ) (w : List Γ) : Prop :=
 instance [Ord Γ] (base : FileTree Γ) (w : List Γ) : Decidable (IsDir base w) :=
   inferInstanceAs (Decidable (_ = _))
 
-def ReadsOn {α : Sort _} [Ord Γ] (U : TWE.Free V) (g : WordModel Γ V → α) : Prop :=
+def ReadsOn {α : Sort _} [Ord Γ] (U : TWE.Free V) (g : FlatModel Γ V → α) : Prop :=
   ∀ M M', M ≡[U] M' → g M = g M'
 
 section
 
 variable [Ord Γ] [DecidableEq Γ]
 
-def FreshState.Holds (M : WordModel Γ V) (s : FreshState Γ V) : Prop :=
+def FreshState.Holds (M : FlatModel Γ V) (s : FreshState Γ V) : Prop :=
   ∀ F ∈ s.definitions, M.toTWE ⊨ F
 
 def FreshState.Valid (s : FreshState Γ V) : Prop :=
@@ -107,7 +107,7 @@ structure FreshState.Extends (s s' : FreshState Γ V) : Prop where
   used_subset : s.used ⊆ s'.used
   subset : s.definitions ⊆ s'.definitions
   valid : s.Valid → s'.Valid
-  complete : s.Valid → ∀ M : WordModel Γ V, s.Holds M → ∃ M', M ≡[s.used] M' ∧ s'.Holds M'
+  complete : s.Valid → ∀ M : FlatModel Γ V, s.Holds M → ∃ M', M ≡[s.used] M' ∧ s'.Holds M'
 
 end
 

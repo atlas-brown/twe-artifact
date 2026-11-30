@@ -54,7 +54,6 @@ where
     | .disj φ ψ => positive φ ∨ positive ψ
     | .neg φ => negative φ
     | .atom (.pathEq P Q) => P ≐ Q
-    | .atom (.pathIsLin _) => ⊤
     | .atom (.treeWalk P T ℓ) =>
         ⋁ h₀ ∈ [TWE.Shape.file, .dirc], ⋁ h ∈ [TWE.Shape.absent, .file, .dirc],
           P ≐ ℓ ∧ T[ε] ∶ h₀ ∧ T[ℓ] ∶ h
@@ -69,7 +68,6 @@ where
     | .disj φ ψ => negative φ ∧ negative ψ
     | .neg φ => positive φ
     | .atom (.pathEq P Q) => P ≠̇ Q
-    | .atom (.pathIsLin _) => ⊥
     | .atom (.treeWalk P T ℓ) => P ≠̇ ℓ ∨ T[ε]↑ ∨ T[ε] ∶ .absent ∨ T[ℓ]↑
     | .atom (.treeShape T h) =>
         T[ε]↑ ∨ ⋁ h' ∈ [TWE.Shape.absent, .file, .dirc].filter (· ≠ h), T[ε] ∶ h'

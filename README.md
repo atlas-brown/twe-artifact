@@ -58,7 +58,7 @@ Theorems:
 | Paper                                        | Section/Figure  | Lean                                   | File                                                                                |
 | -------------------------------------------- | --------------- | -------------------------------------- | ----------------------------------------------------------------------------------- |
 | Soundness                                    | §4.2, theorem 1 | `WhileFS.Symbolic.soundness`           | [`WhileFS/Symbolic/Adequacy.lean:14`](Accordion/WhileFS/Symbolic/Adequacy.lean#L14) |
-| Completeness                                 | §4.2, theorem 1 | `WhileFS.Symbolic.completeness`        | [`WhileFS/Symbolic/Adequacy.lean:22`](Accordion/WhileFS/Symbolic/Adequacy.lean#L22) |
+| Completeness                                 | §4.2, theorem 2 | `WhileFS.Symbolic.completeness`        | [`WhileFS/Symbolic/Adequacy.lean:22`](Accordion/WhileFS/Symbolic/Adequacy.lean#L22) |
 
 ### Hardness of TWE
 
@@ -68,24 +68,26 @@ Definitions:
 | --------------------------------------------------- | -------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | WE                                                  | §5             | `WE.Formula`                                                                                   | [`WE.lean:48`](Accordion/WE.lean#L48)                                                                              |
 | WE + LEN                                            | §5             | `WE.Len.Formula`                                                                               | [`WE/Len.lean:29`](Accordion/WE/Len.lean#L29)                                                                      |
-| WE + NORM                                           | §5.1           | `WE.Norm.Formula`                                                                              | [`WE/Norm.lean:30`](Accordion/WE/Norm.lean#L30)                                                                    |
-| WE + WALK                                           | §5.1           | `WE.Walk.Formula`                                                                              | [`WE/Walk.lean:34`](Accordion/WE/Walk.lean#L34)                                                                    |
-| WE + SHAPE + REG                                    | §5.2           | `WE.ShapeReg.Formula`                                                                          | [`WE/ShapeReg.lean:57`](Accordion/WE/ShapeReg.lean#L57)                                                            |
+| WE + NORM                                           | §5.1           | `WE.Norm.Formula`                                                                              | [`WE/Norm.lean:33`](Accordion/WE/Norm.lean#L33)                                                                    |
+| WE + WALK                                           | §5.2           | `WE.Walk.Formula`                                                                              | [`WE/Walk.lean:37`](Accordion/WE/Walk.lean#L37)                                                                    |
+| WE + SHAPE + REG                                    | §5.3           | `WE.ShapeReg.Formula`                                                                          | [`WE/ShapeReg.lean:57`](Accordion/WE/ShapeReg.lean#L57)                                                            |
 | Reduction from WE + LEN to WE + NORM                | §5.1           | `WE.Len.Formula.toNorm`                                                                        | [`WE/Len/ToNorm.lean:18`](Accordion/WE/Len/ToNorm.lean#L18)                                                        |
-| Reduction from WE + LEN to WE + WALK                | §5.1           | `WE.Len.Formula.toWalk`                                                                        | [`WE/Len/ToWalk.lean:18`](Accordion/WE/Len/ToWalk.lean#L18)                                                        |
-| Reduction from WE + LEN to WE + SHAPE + REG         | §5.2           | `WE.Len.Formula.toShapeReg`                                                                    | [`WE/Len/ToShapeReg.lean:18`](Accordion/WE/Len/ToShapeReg.lean#L18)                                                |
+| Reduction from WE + LEN to WE + WALK                | §5.2           | `WE.Len.Formula.toWalk`                                                                        | [`WE/Len/ToWalk.lean:18`](Accordion/WE/Len/ToWalk.lean#L18)                                                        |
+| Reduction from WE + LEN to WE + SHAPE + REG         | §5.3           | `WE.Len.Formula.toShapeReg`                                                                    | [`WE/Len/ToShapeReg.lean:18`](Accordion/WE/Len/ToShapeReg.lean#L18)                                                |
 | Reduction from WE + LEN to TWE                      | §5             | `WE.Len.Formula.toTWE`                                                                         | [`WE/Len/ToTWE.lean:20`](Accordion/WE/Len/ToTWE.lean#L20)                                                          |
+| Reduction from WE + NORM to WE + WALK               | Fig. 7         | `WE.Norm.Formula.toWalk`                                                                       | [`WE/Norm/ToWalk.lean:20`](Accordion/WE/Norm/ToWalk.lean#L20)                                                      |
 
 Theorems:
 
 | Paper                                        | Section/Figure  | Lean                                   | File                                                                                |
 | -------------------------------------------- | --------------- | -------------------------------------- | ----------------------------------------------------------------------------------- |
-| WE + LEN reduces to WE + NORM                | §5.1, theorem 2 | `WE.Len.toNorm_equisat`                | [`TWE/Hardness.lean:18`](Accordion/TWE/Hardness.lean#L18)                           |
-| WE + LEN reduces to WE + WALK                | §5.1, theorem 3 | `WE.Len.toWalk_equisat`                | [`TWE/Hardness.lean:23`](Accordion/TWE/Hardness.lean#L23)                           |
-| WE + LEN reduces to WE + SHAPE + REG         | §5.2            | `WE.Len.toShapeReg_equisat`            | [`TWE/Hardness.lean:29`](Accordion/TWE/Hardness.lean#L29)                           |
-| WE + LEN reduces to TWE                      | §5              | `WE.Len.toTWE_equisat`                 | [`TWE/Hardness.lean:35`](Accordion/TWE/Hardness.lean#L35)                           |
-| WE + LEN reduces to TWE through WE + NORM    | §5              | `WE.Len.toTWE_toNorm_equisat`          | [`TWE/Hardness.lean:40`](Accordion/TWE/Hardness.lean#L40)                           |
-| WE + LEN reduces to TWE through WE + WALK    | §5              | `WE.Len.toTWE_toWalk_equisat`          | [`TWE/Hardness.lean:45`](Accordion/TWE/Hardness.lean#L45)                           |
+| WE + LEN reduces to WE + NORM                | §5.1, theorem 3 | `WE.Len.toNorm_equisat`                | [`TWE/Hardness.lean:19`](Accordion/TWE/Hardness.lean#L19)                           |
+| WE + LEN reduces to WE + WALK                | §5.2, theorem 4 | `WE.Len.toWalk_equisat`                | [`TWE/Hardness.lean:24`](Accordion/TWE/Hardness.lean#L24)                           |
+| WE + LEN reduces to WE + SHAPE + REG         | §5.3, theorem 5 | `WE.Len.toShapeReg_equisat`            | [`TWE/Hardness.lean:30`](Accordion/TWE/Hardness.lean#L30)                           |
+| WE + LEN reduces to TWE                      | §5              | `WE.Len.toTWE_equisat`                 | [`TWE/Hardness.lean:36`](Accordion/TWE/Hardness.lean#L36)                           |
+| WE + LEN reduces to TWE through WE + NORM    | §5              | `WE.Len.toTWE_toNorm_equisat`          | [`TWE/Hardness.lean:41`](Accordion/TWE/Hardness.lean#L41)                           |
+| WE + LEN reduces to TWE through WE + WALK    | §5              | `WE.Len.toTWE_toWalk_equisat`          | [`TWE/Hardness.lean:46`](Accordion/TWE/Hardness.lean#L46)                           |
+| WE + NORM reduces to WE + WALK               | Fig. 7          | `WE.Norm.toWalk_equisat`               | [`TWE/Hardness.lean:58`](Accordion/TWE/Hardness.lean#L58)                           |
 
 ### Decidability of linear TWE
 
@@ -93,16 +95,16 @@ Definitions:
 
 | Paper                                               | Section/Figure | Lean                                                                                           | File                                                                                                               |
 | --------------------------------------------------- | -------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Linear TWE                                          | §6.1           | `TWE.Linear.Model`, `TWE.Linear.Formula.SAT`                                                   | [`TWE/Linear.lean:43`](Accordion/TWE/Linear.lean#L43), [`TWE/Linear.lean:50`](Accordion/TWE/Linear.lean#L50)       |
+| Linear TWE                                          | §6.1           | `TWE.Linear.Model`, `TWE.Linear.Formula.SAT`                                                   | [`TWE/Linear.lean:42`](Accordion/TWE/Linear.lean#L42), [`TWE/Linear.lean:49`](Accordion/TWE/Linear.lean#L49)       |
 | Reduction from linear TWE to WE                     | §6.1           | `TWE.Linear.Formula.toWE`                                                                      | [`TWE/Linear/ToWE.lean:133`](Accordion/TWE/Linear/ToWE.lean#L133)                                                  |
 
 Theorems:
 
 | Paper                                        | Section/Figure  | Lean                                   | File                                                                                |
 | -------------------------------------------- | --------------- | -------------------------------------- | ----------------------------------------------------------------------------------- |
-| Linear TWE reduces to WE                     | §6.1, theorem 4 | `TWE.Linear.toWE_equisat`              | [`TWE/Decidability.lean:19`](Accordion/TWE/Decidability.lean#L19)                   |
+| Linear TWE reduces to WE                     | §6.1, theorem 6 | `TWE.Linear.toWE_equisat`              | [`TWE/Decidability.lean:19`](Accordion/TWE/Decidability.lean#L19)                   |
 | WE is decidable    | cited in §6.1   | `WE.Formula.sat?_iff`, `DecidablePred WE.Formula.SAT` | [`WE/Decidability.lean:16`](Accordion/WE/Decidability.lean#L16), [`:21`](Accordion/WE/Decidability.lean#L21) |
-| Linear TWE is decidable                      | §6.1, corollary 1 | `TWE.Linear.sat?_iff`, `DecidablePred TWE.Linear.Formula.SAT` | [`TWE/Decidability.lean:28`](Accordion/TWE/Decidability.lean#L28), [`:33`](Accordion/TWE/Decidability.lean#L33) |
+| Linear TWE is decidable                      | §6.1, theorem 6   | `TWE.Linear.sat?_iff`, `DecidablePred TWE.Linear.Formula.SAT` | [`TWE/Decidability.lean:28`](Accordion/TWE/Decidability.lean#L28), [`:33`](Accordion/TWE/Decidability.lean#L33) |
 
 ### Decidability of bounded TWE
 
@@ -118,9 +120,9 @@ Theorems:
 
 | Paper                                        | Section/Figure  | Lean                                   | File                                                                                |
 | -------------------------------------------- | --------------- | -------------------------------------- | ----------------------------------------------------------------------------------- |
-| Bounded TWE reduces to linear TWE            | §6.2, theorem 5 | `TWE.Bounded.toLinear_equisat`         | [`TWE/Decidability.lean:41`](Accordion/TWE/Decidability.lean#L41)                   |
-| Bounded TWE reduces to WE                    | §6.2, theorem 5 | `TWE.Bounded.toWE_equisat`             | [`TWE/Decidability.lean:46`](Accordion/TWE/Decidability.lean#L46)                   |
-| Bounded TWE is decidable                     | §6.2, corollary 2 | `TWE.Bounded.sat?_iff`, `DecidablePred (TWE.Bounded.Formula.SAT k)` | [`TWE/Decidability.lean:55`](Accordion/TWE/Decidability.lean#L55), [`:61`](Accordion/TWE/Decidability.lean#L61) |
+| Bounded TWE reduces to linear TWE            | §6.2, theorem 7 | `TWE.Bounded.toLinear_equisat`         | [`TWE/Decidability.lean:41`](Accordion/TWE/Decidability.lean#L41)                   |
+| Bounded TWE reduces to WE                    | §6.2, theorem 7 | `TWE.Bounded.toWE_equisat`             | [`TWE/Decidability.lean:46`](Accordion/TWE/Decidability.lean#L46)                   |
+| Bounded TWE is decidable                     | §6.2, theorem 7   | `TWE.Bounded.sat?_iff`, `DecidablePred (TWE.Bounded.Formula.SAT k)` | [`TWE/Decidability.lean:55`](Accordion/TWE/Decidability.lean#L55), [`:61`](Accordion/TWE/Decidability.lean#L61) |
 
 The artifact does not prove space complexity bounds for reductions (see [Not claimed](#not-claimed)).
 
@@ -135,19 +137,19 @@ The artifact does not prove space complexity bounds for reductions (see [Not cla
 | ⊤, ⊥, Φ ∧ Ψ, Φ ∨ Ψ, ¬Φ        | §4.1           | `⊤`, `⊥`, `φ ⋏ ψ`, `φ ⋎ ψ`, `∼φ` | [`Formula.lean:21`](Accordion/Formula.lean#L21)                                             |
 | ⟨σ, θ⟩ ⊨ Φ                    | Fig. 5         | `m ⊨ φ`                          | [`Formula.lean:63`](Accordion/Formula.lean#L63)                                             |
 | P · Q                         | Fig. 5         | `p ++ q`                         | [`TWE.lean:130`](Accordion/TWE.lean#L130)                                                   |
-| P = Q, IsLin P                | Fig. 5         | `p ≐ q`, `Lin p`                 | [`TWE.lean:171`](Accordion/TWE.lean#L171)                                                   |
-| S = S′                        | Fig. 5         | `s ≐ s'`                         | [`TWE.lean:175`](Accordion/TWE.lean#L175)                                                   |
-| P ↠<sub>T</sub> L             | Fig. 5         | `τ ⊢ p ⇝ l`                      | [`TWE.lean:173`](Accordion/TWE.lean#L173)                                                   |
-| T ∈ H, A ∈ S                  | Fig. 5         | `τ ∶ h`, `a ∈̇ s`                 | [`TWE.lean:174`](Accordion/TWE.lean#L174)                                                   |
+| P = Q                         | Fig. 5         | `p ≐ q`                          | [`TWE.lean:170`](Accordion/TWE.lean#L170)                                                   |
+| S = S′                        | Fig. 5         | `s ≐ s'`                         | [`TWE.lean:173`](Accordion/TWE.lean#L173)                                                   |
+| P ↠<sub>T</sub> L             | Fig. 5         | `τ ⊢ p ⇝ l`                      | [`TWE.lean:171`](Accordion/TWE.lean#L171)                                                   |
+| T ∈ H, A ∈ S                  | Fig. 5         | `τ ∶ h`, `a ∈̇ s`                 | [`TWE.lean:172`](Accordion/TWE.lean#L172)                                                   |
 | T[L]                          | Fig. 5         | `τ[l]`                           | [`TWE.lean:133`](Accordion/TWE.lean#L133)                                                   |
 | T[L ↦ T′]                     | Fig. 5         | `τ[l ↦ τ']`                      | [`TWE.lean:138`](Accordion/TWE.lean#L138)                                                   |
 | U = V                         | §5             | `u ≐ v`                          | [`WE.lean:51`](Accordion/WE.lean#L51)                                                       |
 | e ⇓<sup>ρ</sup> v             | Fig. 4         | `e ⇓[ρ] v`                       | [`WhileFS.lean:140`](Accordion/WhileFS.lean#L140)                                           |
 | (c, ς) ⟶<sup>1</sup> (c′, ς′) | Fig. 4         | `(c, ς) ⟶ (c', ς')`              | [`WhileFS.lean:265`](Accordion/WhileFS.lean#L265)                                           |
-| (c, ς) ⟶<sup>\*</sup> (c′, ς′)           | §3.3           | `(c, ς) ⟶* (c', ς')`             | [`WhileFS.lean:280`](Accordion/WhileFS.lean#L280)                                           |
+| (c, ς) ⟶<sup>\*</sup> (c′, ς′)           | §3.3           | `(c, ς) ⟶* (c', ς')`             | [`WhileFS.lean:277`](Accordion/WhileFS.lean#L277)                                           |
 | e evaluates to v̂ under ρ̂, generating Φ | Fig. 6 | `e ⇓[ρ] v ∣ Φ`                   | [`WhileFS/Symbolic.lean:170`](Accordion/WhileFS/Symbolic.lean#L170)                         |
 | (c, ς̂) ⟶<sup>1</sup> (c′, ς̂′) | Fig. 6         | `(c, sς) ⇝ (c', sς')`            | [`WhileFS/Symbolic.lean:310`](Accordion/WhileFS/Symbolic.lean#L310)                         |
-| (c, ς̂) ⟶<sup>\*</sup> (c′, ς̂′)           | §4.2           | `(c, sς) ⇝* (c', sς')`           | [`WhileFS/Symbolic.lean:325`](Accordion/WhileFS/Symbolic.lean#L325)                         |
+| (c, ς̂) ⟶<sup>\*</sup> (c′, ς̂′)           | §4.2           | `(c, sς) ⇝* (c', sς')`           | [`WhileFS/Symbolic.lean:322`](Accordion/WhileFS/Symbolic.lean#L322)                         |
 | ⟦⟨ρ̂, T, π̂⟩⟧<sub>σ,θ</sub>     | §4.2           | `⟦sς⟧ m`                         | [`WhileFS/Symbolic.lean:109`](Accordion/WhileFS/Symbolic.lean#L109)                         |
 
 ### Not claimed
@@ -158,13 +160,12 @@ Though the constructions should be PSPACE, the artifact does not formally state 
 
 The mechanization makes the following representation decisions:
 
--   Due to Lean kernel restrictions on nested inductive types, directory entries, which are finite maps from names to file trees in the paper, are modeled as sorted lists (see `FileTree.Entries`, [`FileTree/Entries.lean:9`](Accordion/FileTree/Entries.lean#L9)).
-    Subsequent definitions and theorems require the instance arguments `[Ord Γ] [Std.TransOrd Γ] [Std.LawfulEqOrd Γ]`, and hold for every order on names that satisfies those laws.
+-   Due to Lean kernel restrictions on nested inductive types, directory entries, which are finite maps from names to file trees in the paper, are modeled as lists, which theorems assume sorted (see `FileTree.Entries`, [`FileTree/Entries.lean:9`](Accordion/FileTree/Entries.lean#L9), and `FileTree.Entries.Canonical`, [`FileTree/Entries.lean:51`](Accordion/FileTree/Entries.lean#L51)).
+    Subsequent definitions require the instance argument `[Ord Γ]`, theorems also `[Std.TransOrd Γ] [Std.LawfulEqOrd Γ]`, and theorems hold for every order on names that satisfies those laws.
 
 -   Well-formedness of models and definedness of instantiation, which the paper leaves implicit, are explicit hypotheses.
-    `TWE.Model.WF` ([`TWE.lean:297`](Accordion/TWE.lean#L297)) requires that every location variable denotes a linear path and that every tree variable denotes a tree with sorted entries.
-    The instantiation of a symbolic state is partial (`⟦sς⟧ m = some ς`).
-    `m ⊫ sς` (`SState.Sat`, [`WhileFS/Symbolic.lean:335`](Accordion/WhileFS/Symbolic.lean#L335)) states that `m` satisfies the path condition of `sς` and that every value in the store of `sς` instantiates under `m` (`SStore.Valid`, [`WhileFS/Symbolic.lean:329`](Accordion/WhileFS/Symbolic.lean#L329)).
+    `TWE.Model.WF` ([`TWE.lean:294`](Accordion/TWE.lean#L294)) requires that every location variable denotes a linear path and that every tree variable denotes ⊥ or a tree with sorted entries.    The instantiation of a symbolic state is partial (`⟦sς⟧ m = some ς`).
+    `m ⊫ sς` (`SState.Sat`, [`WhileFS/Symbolic.lean:332`](Accordion/WhileFS/Symbolic.lean#L332)) states that `m` satisfies the path condition of `sς` and that every value in the store of `sς` instantiates under `m` (`SStore.Valid`, [`WhileFS/Symbolic.lean:326`](Accordion/WhileFS/Symbolic.lean#L326)).
 
 -   Nondeterministic reductions are modeled as functions to guesses: a `Guess α` is a nondeterministic computation that produces one `α` per run (see `Guess`, [`Guess.lean:9`](Accordion/Guess.lean#L9)).
     `x ∈ D` states that `x` is the result of some run (see `Guess.Mem`, [`Guess.lean:21`](Accordion/Guess.lean#L21)).
@@ -290,6 +291,7 @@ It should produce the following output:
 'Accordion.WE.Len.toTWE_equisat' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Accordion.WE.Len.toTWE_toNorm_equisat' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Accordion.WE.Len.toTWE_toWalk_equisat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Accordion.WE.Norm.toWalk_equisat' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Accordion.TWE.Linear.toWE_equisat' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Accordion.WE.Formula.sat?_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Accordion.TWE.Linear.sat?_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -310,15 +312,15 @@ It should produce the following output:
 | base p      | Fig. 4         | `Accordion.Path.base`   | [`Path.lean:32`](Accordion/Path.lean#L32) |
 | dir p       | Fig. 4         | `Accordion.Path.dir`    | [`Path.lean:37`](Accordion/Path.lean#L37) |
 | norm p      | Fig. 4         | `Accordion.Path.norm`   | [`Path.lean:46`](Accordion/Path.lean#L46) |
-| p lin       | Fig. 5         | `Accordion.Path.Linear` | [`Path.lean:54`](Accordion/Path.lean#L54) |
+| p lin       | §6.1           | `Accordion.Path.Linear` | [`Path.lean:54`](Accordion/Path.lean#L54) |
 
 #### 2B. WhileFS syntax
 
 | Paper       | Section/Figure | Lean                  | File                                            |
 | ----------- | -------------- | --------------------- | ----------------------------------------------- |
 | FileType y  | Fig. 2         | `Accordion.FileType`  | [`WhileFS.lean:9`](Accordion/WhileFS.lean#L9) |
-| Directory Δ | Fig. 4         | `Accordion.Directory` | [`WhileFS.lean:23`](Accordion/WhileFS.lean#L23) |
-| Val v       | Fig. 2, Fig. 4 | `Accordion.Val`       | [`WhileFS.lean:26`](Accordion/WhileFS.lean#L26) |
+| Directory Δ | Fig. 2         | `Accordion.Directory` | [`WhileFS.lean:23`](Accordion/WhileFS.lean#L23) |
+| Val v       | Fig. 2         | `Accordion.Val`       | [`WhileFS.lean:26`](Accordion/WhileFS.lean#L26) |
 | Expr e      | Fig. 2         | `Accordion.Expr`      | [`WhileFS.lean:34`](Accordion/WhileFS.lean#L34) |
 | Command c   | Fig. 2         | `Accordion.Command`   | [`WhileFS.lean:47`](Accordion/WhileFS.lean#L47) |
 | Store ρ     | Fig. 4         | `Accordion.Store`     | [`WhileFS.lean:64`](Accordion/WhileFS.lean#L64) |
@@ -333,7 +335,7 @@ It should produce the following output:
 | FTFocus f     | Fig. 3         | `Accordion.FileTree.Focus`           | [`FileTree.lean:25`](Accordion/FileTree.lean#L25)                 |
 | FTCtx C       | Fig. 3         | `Accordion.FileTree.Ctx`             | [`FileTree.lean:34`](Accordion/FileTree.lean#L34)                 |
 | C[f]          | Fig. 3         | `Accordion.FileTree.Ctx.fill`        | [`FileTree.lean:50`](Accordion/FileTree.lean#L50)                 |
-| path C        | Fig. 4         | `Accordion.FileTree.Ctx.path`        | [`FileTree.lean:63`](Accordion/FileTree.lean#L63)                 |
+| path C        | §4.1           | `Accordion.FileTree.Ctx.path`        | [`FileTree.lean:63`](Accordion/FileTree.lean#L63)                 |
 | zipper z      | §3.3           | `Accordion.FileTree.Zipper`          | [`FileTree/Zipper.lean:15`](Accordion/FileTree/Zipper.lean#L15)   |
 | traverse p z  | Fig. 3         | `Accordion.FileTree.Zipper.traverse` | [`FileTree/Zipper.lean:58`](Accordion/FileTree/Zipper.lean#L58)   |
 | resolve p τ   | Fig. 3         | `Accordion.FileTree.resolve`         | [`FileTree/Zipper.lean:67`](Accordion/FileTree/Zipper.lean#L67)   |
@@ -357,13 +359,13 @@ It should produce the following output:
 | Names S             | Fig. 5         | `Accordion.TWE.Set`                                                          | [`TWE.lean:114`](Accordion/TWE.lean#L114)                                                  |
 | Shape H             | Fig. 5         | `Accordion.TWE.Shape`                                                        | [`TWE.lean:12`](Accordion/TWE.lean#L12)                                                    |
 | Prop Φ              | Fig. 5         | `Accordion.TWE.Atom`, `Accordion.Formula`                                    | [`TWE.lean:156`](Accordion/TWE.lean#L156), [`Formula.lean:10`](Accordion/Formula.lean#L10) |
-| model ⟨σ, θ⟩        | Fig. 5         | `Accordion.TWE.Model`                                                        | [`TWE.lean:178`](Accordion/TWE.lean#L178)                                                  |
-| ⟦P⟧<sub>σ,θ</sub>   | Fig. 5         | `Accordion.TWE.Model.evalPath`                                               | [`TWE.lean:232`](Accordion/TWE.lean#L232)                                                  |
-| ⟦T⟧<sub>σ,θ</sub>   | Fig. 5         | `Accordion.TWE.Model.evalTree`                                               | [`TWE.lean:241`](Accordion/TWE.lean#L241)                                                  |
-| ⟦S⟧<sub>σ,θ</sub>   | Fig. 5         | `Accordion.TWE.Model.evalNameSet`                                            | [`TWE.lean:256`](Accordion/TWE.lean#L256)                                                  |
+| model ⟨σ, θ⟩        | Fig. 5         | `Accordion.TWE.Model`                                                        | [`TWE.lean:176`](Accordion/TWE.lean#L176)                                                  |
+| ⟦P⟧<sub>σ,θ</sub>   | Fig. 5         | `Accordion.TWE.Model.evalPath`                                               | [`TWE.lean:230`](Accordion/TWE.lean#L230)                                                  |
+| ⟦T⟧<sub>σ,θ</sub>   | Fig. 5         | `Accordion.TWE.Model.evalTree`                                               | [`TWE.lean:239`](Accordion/TWE.lean#L239)                                                  |
+| ⟦S⟧<sub>σ,θ</sub>   | Fig. 5         | `Accordion.TWE.Model.evalNameSet`                                            | [`TWE.lean:254`](Accordion/TWE.lean#L254)                                                  |
 | shape f             | Fig. 5         | `Accordion.FileTree.Focus.shape`                                             | [`TWE.lean:23`](Accordion/TWE.lean#L23)                                                    |
-| ⟨σ, θ⟩ ⊨ Φ          | Fig. 5         | `Accordion.TWE.Model.satAtom`, `Accordion.Formula.sat`                       | [`TWE.lean:268`](Accordion/TWE.lean#L268), [`Formula.lean:51`](Accordion/Formula.lean#L51) |
-| SAT(Φ)              | §4.2           | `Accordion.TWE.Formula.SAT`, over models satisfying `Accordion.TWE.Model.WF` | [`TWE.lean:305`](Accordion/TWE.lean#L305), [`TWE.lean:297`](Accordion/TWE.lean#L297)       |
+| ⟨σ, θ⟩ ⊨ Φ          | Fig. 5         | `Accordion.TWE.Model.satAtom`, `Accordion.Formula.sat`                       | [`TWE.lean:266`](Accordion/TWE.lean#L266), [`Formula.lean:51`](Accordion/Formula.lean#L51) |
+| SAT(Φ)              | §4.2           | `Accordion.TWE.Formula.SAT`, over models satisfying `Accordion.TWE.Model.WF` | [`TWE.lean:302`](Accordion/TWE.lean#L302), [`TWE.lean:294`](Accordion/TWE.lean#L294)       |
 
 #### 2F. Symbolic operational semantics of WhileFS
 
@@ -383,7 +385,7 @@ Soundness in Theorem 1 (§4.2) is proved by [`Accordion.WhileFS.Symbolic.soundne
 
 **Paper** (§4.2):
 
-> **Soundness.**
+> **Theorem 1 (Soundness of symbolic semantics).**
 > If (c, ⟨ρ̂, T, π̂⟩) ⟶<sup>\*</sup> (c′, ⟨ρ̂′, T′, π̂′⟩), then for every ⟨σ, θ⟩ ⊨ π̂′, it is the case that (c, ⟦⟨ρ̂, T, π̂⟩⟧<sub>σ,θ</sub>) ⟶<sup>\*</sup> (c′, ⟦⟨ρ̂′, T′, π̂′⟩⟧<sub>σ,θ</sub>).
 
 **Lean** ([`WhileFS/Symbolic/Adequacy.lean:14`](Accordion/WhileFS/Symbolic/Adequacy.lean#L14)):
@@ -403,14 +405,14 @@ theorem soundness :
 
 Beyond the paper's statement, the Lean statement assumes that `m` is well-formed (`m.WF`), that `m` also satisfies the initial state (`m ⊫ sς`), and that both instantiations are defined (`= some ς`, `= some ς'`).
 
-#### 2H. Theorem 1, completeness
+#### 2H. Theorem 2, completeness
 
-Completeness in Theorem 1 (§4.2) is proved by [`Accordion.WhileFS.Symbolic.completeness`](Accordion/WhileFS/Symbolic/Adequacy.lean#L22).
+Completeness in Theorem 2 (§4.2) is proved by [`Accordion.WhileFS.Symbolic.completeness`](Accordion/WhileFS/Symbolic/Adequacy.lean#L22).
 
 **Paper** (§4.2):
 
-> **Completeness.**
-> If ⟨σ, θ⟩ ⊨ π̂, and ς = ⟦⟨ρ̂, T, π̂⟩⟧<sub>σ,θ</sub>, and (c, ς) ⟶<sup>\*</sup> (c′, ς′), then (c, ⟨ρ̂, T, π̂⟩) ⟶<sup>\*</sup> (c′, ⟨ρ̂′, T′, π̂′⟩), and there exists ⟨σ′, θ′⟩ such that ⟨σ′, θ′⟩ ⊨ π̂′, and ς = ⟦⟨ρ̂, T, π̂⟩⟧<sub>σ′,θ′</sub>, and ς′ = ⟦⟨ρ̂′, T′, π̂′⟩⟧<sub>σ′,θ′</sub>.
+> **Theorem 2 (Completeness of symbolic semantics).**
+> If ⟨σ, θ⟩ ⊨ π̂, and ς = ⟦⟨ρ̂, T, π̂⟩⟧<sub>σ,θ</sub>, and (c, ς) ⟶<sup>\*</sup> (c′, ς′), then there exist ρ̂′, T′, π̂′, and ⟨σ′, θ′⟩ such that (c, ⟨ρ̂, T, π̂⟩) ⟶<sup>\*</sup> (c′, ⟨ρ̂′, T′, π̂′⟩), ⟨σ′, θ′⟩ ⊨ π̂′, and ς = ⟦⟨ρ̂, T, π̂⟩⟧<sub>σ′,θ′</sub>, and ς′ = ⟦⟨ρ̂′, T′, π̂′⟩⟧<sub>σ′,θ′</sub>.
 
 **Lean** ([`WhileFS/Symbolic/Adequacy.lean:22`](Accordion/WhileFS/Symbolic/Adequacy.lean#L22)):
 
@@ -439,9 +441,9 @@ Its conclusion also gives that `m'` is well-formed and that every value in the f
 | ---------------- | -------------- | ----------------------- | ------------------------------------------------ |
 | WE               | §5             | `Accordion.WE.Formula`          | [`WE.lean:48`](Accordion/WE.lean#L48)                   |
 | WE + LEN         | §5             | `Accordion.WE.Len.Formula`      | [`WE/Len.lean:29`](Accordion/WE/Len.lean#L29)           |
-| WE + NORM        | §5.1           | `Accordion.WE.Norm.Formula`     | [`WE/Norm.lean:30`](Accordion/WE/Norm.lean#L30)         |
-| WE + WALK        | §5.1           | `Accordion.WE.Walk.Formula`     | [`WE/Walk.lean:34`](Accordion/WE/Walk.lean#L34)         |
-| WE + SHAPE + REG | §5.2           | `Accordion.WE.ShapeReg.Formula` | [`WE/ShapeReg.lean:57`](Accordion/WE/ShapeReg.lean#L57) |
+| WE + NORM        | §5.1           | `Accordion.WE.Norm.Formula`     | [`WE/Norm.lean:33`](Accordion/WE/Norm.lean#L33)         |
+| WE + WALK        | §5.2           | `Accordion.WE.Walk.Formula`     | [`WE/Walk.lean:37`](Accordion/WE/Walk.lean#L37)         |
+| WE + SHAPE + REG | §5.3           | `Accordion.WE.ShapeReg.Formula` | [`WE/ShapeReg.lean:57`](Accordion/WE/ShapeReg.lean#L57) |
 
 In each file, the atoms and the model of the logic are defined just before and after its `Formula`.
 
@@ -450,38 +452,42 @@ In each file, the atoms and the model of the logic are defined just before and a
 | Paper                     | Section/Figure | Lean                                  | File                                                                |
 | ------------------------- | -------------- | ------------------------------------- | ------------------------------------------------------------------- |
 | ⦇·⦈ into WE + NORM        | §5.1           | `Accordion.WE.Len.Formula.toNorm`     | [`WE/Len/ToNorm.lean:18`](Accordion/WE/Len/ToNorm.lean#L18)         |
-| ⦇·⦈ into WE + WALK        | §5.1           | `Accordion.WE.Len.Formula.toWalk`     | [`WE/Len/ToWalk.lean:18`](Accordion/WE/Len/ToWalk.lean#L18)         |
-| reduction into WE + SHAPE + REG | §5.2           | `Accordion.WE.Len.Formula.toShapeReg` | [`WE/Len/ToShapeReg.lean:18`](Accordion/WE/Len/ToShapeReg.lean#L18) |
+| ⦇·⦈ into WE + WALK        | §5.2           | `Accordion.WE.Len.Formula.toWalk`     | [`WE/Len/ToWalk.lean:18`](Accordion/WE/Len/ToWalk.lean#L18)         |
+| reduction into WE + SHAPE + REG | §5.3           | `Accordion.WE.Len.Formula.toShapeReg` | [`WE/Len/ToShapeReg.lean:18`](Accordion/WE/Len/ToShapeReg.lean#L18) |
 | ⦇·⦈ into TWE              | §5             | `Accordion.WE.Len.Formula.toTWE`      | [`WE/Len/ToTWE.lean:20`](Accordion/WE/Len/ToTWE.lean#L20)           |
+| reduction of WE + NORM into WE + WALK | Fig. 7 | `Accordion.WE.Norm.Formula.toWalk`    | [`WE/Norm/ToWalk.lean:20`](Accordion/WE/Norm/ToWalk.lean#L20)       |
 
-The Lean statements of steps 3C to 3H are all in [`TWE/Hardness.lean`](Accordion/TWE/Hardness.lean), namespace `Accordion.WE.Len`, where `Formula` is `Len.Formula`, `Γ : Type` and `V : WE.Vars` are implicit, and every statement takes `[Inhabited Γ]` from the `variable` line of the file.
+The Lean statements of steps 3C to 3H are all in [`TWE/Hardness.lean`](Accordion/TWE/Hardness.lean), namespace `Accordion.WE.Len`, where `Formula` is `Len.Formula`, `Γ : Type` and `V : WE.Vars` are implicit, and every statement takes `[Inhabited Γ]` from the `variable` line of the namespace.
+The statement of step 3I is in the same file, namespace `Accordion.WE.Norm`, where `Formula` is `Norm.Formula` and `Γ X : Type` are implicit.
 
-#### 3C. Theorem 2
+#### 3C. Theorem 3
 
-Theorem 2 (§5.1) is proved by [`Accordion.WE.Len.toNorm_equisat`](Accordion/TWE/Hardness.lean#L18).
+Theorem 3 (§5.1) is proved by [`Accordion.WE.Len.toNorm_equisat`](Accordion/TWE/Hardness.lean#L19).
 
 **Paper** (§5.1):
 
-> **Theorem 2 (WE + LEN reduces to WE + NORM).**
-> There exists ⦇·⦈ such that for any WE + LEN formula Φ, SAT<sub>WE + LEN</sub>(Φ) if and only if SAT<sub>WE + NORM</sub>(⦇Φ⦈).
+> **Theorem 3 (WE + LEN reduces to WE + NORM).**
+> There is a computable, equisatisfiable reduction from WE + LEN to WE + NORM, thus to TWE.
+>
+> In other words, there is a computable ⦇·⦈ such that for all WE + LEN formulae Φ, SAT<sub>WE + LEN</sub>(Φ) if and only if SAT<sub>WE + NORM</sub>(⦇Φ⦈).
 
-**Lean** ([`TWE/Hardness.lean:18`](Accordion/TWE/Hardness.lean#L18)):
+**Lean** ([`TWE/Hardness.lean:19`](Accordion/TWE/Hardness.lean#L19)):
 
 ```lean
 theorem toNorm_equisat (φ : Formula Γ V) :
     Norm.Formula.SAT (Formula.toNorm φ) ↔ Formula.SAT φ
 ```
 
-#### 3D. Theorem 3
+#### 3D. Theorem 4
 
-Theorem 3 (§5.1) is proved by [`Accordion.WE.Len.toWalk_equisat`](Accordion/TWE/Hardness.lean#L23).
+Theorem 4 (§5.2) is proved by [`Accordion.WE.Len.toWalk_equisat`](Accordion/TWE/Hardness.lean#L24).
 
-**Paper** (§5.1):
+**Paper** (§5.2):
 
-> **Theorem 3 (WE + LEN reduces to WE + WALK).**
-> There exists ⦇·⦈ such that for any WE + LEN formula Φ, SAT<sub>WE + LEN</sub>(Φ) if and only if SAT<sub>WE + WALK</sub>(⦇Φ⦈).
+> **Theorem 4 (WE + LEN reduces to WE + WALK).**
+> There is a computable, equisatisfiable reduction from WE + LEN to WE + WALK, thus to TWE.
 
-**Lean** ([`TWE/Hardness.lean:23`](Accordion/TWE/Hardness.lean#L23)):
+**Lean** ([`TWE/Hardness.lean:24`](Accordion/TWE/Hardness.lean#L24)):
 
 ```lean
 theorem toWalk_equisat [Ord Γ] [Std.TransOrd Γ] [Std.LawfulEqOrd Γ]
@@ -489,15 +495,16 @@ theorem toWalk_equisat [Ord Γ] [Std.TransOrd Γ] [Std.LawfulEqOrd Γ]
     Walk.Formula.SAT (Formula.toWalk φ) ↔ Formula.SAT φ
 ```
 
-#### 3E. WE + LEN reduces to WE + SHAPE + REG
+#### 3E. Theorem 5
 
-The reduction of WE + LEN to WE + SHAPE + REG (§5.2) is proved by [`Accordion.WE.Len.toShapeReg_equisat`](Accordion/TWE/Hardness.lean#L29).
+Theorem 5 (§5.3) is proved by [`Accordion.WE.Len.toShapeReg_equisat`](Accordion/TWE/Hardness.lean#L30).
 
-**Paper** (§5.2, which states the result in prose and has no theorem):
+**Paper** (§5.3):
 
-> Interestingly, length equalities can be recovered if regular constraints on paths are added to this fragment.
+> **Theorem 5 (WE + LEN reduces to WE + SHAPE + REG).**
+> There is likewise a reduction from WE + LEN to WE + SHAPE + REG, thus to TWE + REG.
 
-**Lean** ([`TWE/Hardness.lean:29`](Accordion/TWE/Hardness.lean#L29)):
+**Lean** ([`TWE/Hardness.lean:30`](Accordion/TWE/Hardness.lean#L30)):
 
 ```lean
 theorem toShapeReg_equisat [Ord Γ] [Std.TransOrd Γ] [Std.LawfulEqOrd Γ]
@@ -507,13 +514,13 @@ theorem toShapeReg_equisat [Ord Γ] [Std.TransOrd Γ] [Std.LawfulEqOrd Γ]
 
 #### 3F. WE + LEN reduces to TWE
 
-The reduction of WE + LEN to TWE (§5) is proved by [`Accordion.WE.Len.toTWE_equisat`](Accordion/TWE/Hardness.lean#L35).
+The reduction of WE + LEN to TWE (§5) is proved by [`Accordion.WE.Len.toTWE_equisat`](Accordion/TWE/Hardness.lean#L36).
 
 **Paper** (§5):
 
 > [TWE] encodes the theory of word equations with length constraints (WE + LEN).
 
-**Lean** ([`TWE/Hardness.lean:35`](Accordion/TWE/Hardness.lean#L35)):
+**Lean** ([`TWE/Hardness.lean:36`](Accordion/TWE/Hardness.lean#L36)):
 
 ```lean
 theorem toTWE_equisat [Ord Γ] [DecidableEq Γ] (φ : Formula Γ V) :
@@ -522,9 +529,9 @@ theorem toTWE_equisat [Ord Γ] [DecidableEq Γ] (φ : Formula Γ V) :
 
 #### 3G. WE + LEN reduces to TWE, through WE + NORM
 
-The reduction of WE + LEN to TWE through WE + NORM (§5) is proved by [`Accordion.WE.Len.toTWE_toNorm_equisat`](Accordion/TWE/Hardness.lean#L40).
+The reduction of WE + LEN to TWE through WE + NORM (§5) is proved by [`Accordion.WE.Len.toTWE_toNorm_equisat`](Accordion/TWE/Hardness.lean#L41).
 
-**Lean** ([`TWE/Hardness.lean:40`](Accordion/TWE/Hardness.lean#L40)):
+**Lean** ([`TWE/Hardness.lean:41`](Accordion/TWE/Hardness.lean#L41)):
 
 ```lean
 theorem toTWE_toNorm_equisat [Ord Γ] [DecidableEq Γ] (φ : Formula Γ V) :
@@ -533,14 +540,29 @@ theorem toTWE_toNorm_equisat [Ord Γ] [DecidableEq Γ] (φ : Formula Γ V) :
 
 #### 3H. WE + LEN reduces to TWE, through WE + WALK
 
-The reduction of WE + LEN to TWE through WE + WALK (§5) is proved by [`Accordion.WE.Len.toTWE_toWalk_equisat`](Accordion/TWE/Hardness.lean#L45).
+The reduction of WE + LEN to TWE through WE + WALK (§5) is proved by [`Accordion.WE.Len.toTWE_toWalk_equisat`](Accordion/TWE/Hardness.lean#L46).
 
-**Lean** ([`TWE/Hardness.lean:45`](Accordion/TWE/Hardness.lean#L45)):
+**Lean** ([`TWE/Hardness.lean:46`](Accordion/TWE/Hardness.lean#L46)):
 
 ```lean
 theorem toTWE_toWalk_equisat [Ord Γ] [Std.TransOrd Γ] [Std.LawfulEqOrd Γ] [DecidableEq Γ]
     (φ : Formula Γ V) :
     TWE.Formula.SAT (Walk.Formula.toTWE (Formula.toWalk φ)) ↔ Formula.SAT φ
+```
+
+#### 3I. WE + NORM reduces to WE + WALK
+
+The reduction of WE + NORM to WE + WALK (the arrow from WE + NORM to WE + WALK in Fig. 7) is proved by [`Accordion.WE.Norm.toWalk_equisat`](Accordion/TWE/Hardness.lean#L58).
+
+**Paper** (Fig. 7, which states the result as an arrow of the diagram and has no theorem):
+
+> 𝒯<sub>1</sub> ⟶ 𝒯<sub>2</sub> means that there is a computable, equisatisfiable reduction of 𝒯<sub>1</sub> into 𝒯<sub>2</sub>.
+
+**Lean** ([`TWE/Hardness.lean:58`](Accordion/TWE/Hardness.lean#L58)):
+
+```lean
+theorem toWalk_equisat [Ord Γ] [Std.TransOrd Γ] [Std.LawfulEqOrd Γ] (φ : Formula Γ X) :
+    Walk.Formula.SAT (Formula.toWalk φ) ↔ Formula.SAT φ
 ```
 
 ### Step 4: Decidability of linear TWE
@@ -549,18 +571,19 @@ theorem toTWE_toWalk_equisat [Ord Γ] [Std.TransOrd Γ] [Std.LawfulEqOrd Γ] [De
 
 | Paper                         | Section/Figure | Lean                                | File                                                              |
 | ----------------------------- | -------------- | ----------------------------------- | ----------------------------------------------------------------- |
-| models of TWE<sub>↓</sub>     | §6.1           | `Accordion.TWE.Linear.Model`        | [`TWE/Linear.lean:43`](Accordion/TWE/Linear.lean#L43)             |
-| SAT(Φ) for TWE<sub>↓</sub>    | §6.1           | `Accordion.TWE.Linear.Formula.SAT`  | [`TWE/Linear.lean:50`](Accordion/TWE/Linear.lean#L50)             |
+| models of TWE<sub>0</sub>     | §6.1           | `Accordion.TWE.Linear.Model`        | [`TWE/Linear.lean:42`](Accordion/TWE/Linear.lean#L42)             |
+| SAT(Φ) for TWE<sub>0</sub>    | §6.1           | `Accordion.TWE.Linear.Formula.SAT`  | [`TWE/Linear.lean:49`](Accordion/TWE/Linear.lean#L49)             |
 | reduction of linear TWE to WE | §6.1           | `Accordion.TWE.Linear.Formula.toWE` | [`TWE/Linear/ToWE.lean:133`](Accordion/TWE/Linear/ToWE.lean#L133) |
 
-#### 4B. Theorem 4
+#### 4B. Theorem 6
 
-Equisatisfiability of the reduction of linear TWE to WE in Theorem 4 (§6.1) is proved by [`Accordion.TWE.Linear.toWE_equisat`](Accordion/TWE/Decidability.lean#L19).
+Equisatisfiability of the reduction of linear TWE to WE in Theorem 6 (§6.1) is proved by [`Accordion.TWE.Linear.toWE_equisat`](Accordion/TWE/Decidability.lean#L19).
 
 **Paper** (§6.1):
 
-> **Theorem 4.**
-> There exists an equisatisfiable PSPACE reduction from TWE<sub>↓</sub> to WE.
+> **Theorem 6.**
+> There is an equisatisfiable PSPACE reduction from TWE<sub>0</sub> to WE.
+> Therefore, TWE<sub>0</sub>-satisfiability is decidable in PSPACE.
 
 **Lean** ([`TWE/Decidability.lean:19`](Accordion/TWE/Decidability.lean#L19)):
 
@@ -578,7 +601,7 @@ As already noted, the PSPACE complexity of this reduction is not proved (see [No
 
 #### 4C. Decidability of WE and of linear TWE
 
-The paper obtains decidability of linear TWE from Theorem 4 and the decidability of WE, the latter of which is proven by prior work.
+The paper obtains decidability of linear TWE in Theorem 6 from the reduction and the decidability of WE, the latter of which is proven by prior work.
 The artifact proves both: [`Accordion.WE.Formula.sat?_iff`](Accordion/WE/Decidability.lean#L16) for WE and [`Accordion.TWE.Linear.sat?_iff`](Accordion/TWE/Decidability.lean#L28) for linear TWE.
 Each is followed by the `DecidablePred` instance for satisfiability, which makes `SAT φ` usable in `if` and `decide`.
 
@@ -619,14 +642,15 @@ The complexity of the decision procedures is not proved (see [Not claimed](#not-
 | reduction of bounded non-linear TWE to linear TWE | §6.2           | `Accordion.TWE.Bounded.Formula.toLinear` | [`TWE/Bounded/ToLinear.lean:19`](Accordion/TWE/Bounded/ToLinear.lean#L19) |
 | reduction of bounded non-linear TWE to WE         | §6.2           | `Accordion.TWE.Bounded.Formula.toWE`     | [`TWE/Bounded/ToWE.lean:18`](Accordion/TWE/Bounded/ToWE.lean#L18)         |
 
-#### 5B. Theorem 5, bounded TWE reduces to linear TWE
+#### 5B. Theorem 7, bounded TWE reduces to linear TWE
 
-Equisatisfiability of the reduction to linear TWE in Theorem 5 (§6.2) is proved by [`Accordion.TWE.Bounded.toLinear_equisat`](Accordion/TWE/Decidability.lean#L41).
+Equisatisfiability of the reduction to linear TWE in Theorem 7 (§6.2) is proved by [`Accordion.TWE.Bounded.toLinear_equisat`](Accordion/TWE/Decidability.lean#L41).
 
 **Paper** (§6.2):
 
-> **Theorem 5.**
-> Given a TWE<sub>k</sub> formula Φ with bound k, there is an equisatisfiable reduction to TWE<sub>↓</sub>...
+> **Theorem 7.**
+> There is an equisatisfiable PSPACE reduction from TWE<sub>k</sub> to TWE<sub>0</sub> and to WE.
+> Therefore, TWE<sub>k</sub>-satisfiability is decidable in PSPACE, uniformly in k.
 
 **Lean** ([`TWE/Decidability.lean:41`](Accordion/TWE/Decidability.lean#L41)):
 
@@ -637,14 +661,15 @@ theorem toLinear_equisat [Nonempty Γ] (k : Nat) (φ : TWE.Formula Γ V) :
 
 As already noted, the space bound of this reduction is not proved (see [Not claimed](#not-claimed)).
 
-#### 5C. Theorem 5, bounded TWE reduces to WE
+#### 5C. Theorem 7, bounded TWE reduces to WE
 
-Equisatisfiability of the reduction to WE in Theorem 5 (§6.2) is proved by [`Accordion.TWE.Bounded.toWE_equisat`](Accordion/TWE/Decidability.lean#L46).
+Equisatisfiability of the reduction to WE in Theorem 7 (§6.2) is proved by [`Accordion.TWE.Bounded.toWE_equisat`](Accordion/TWE/Decidability.lean#L46).
 
 **Paper** (§6.2):
 
-> **Theorem 5.**
-> Given a TWE<sub>k</sub> formula Φ with bound k, there is an equisatisfiable reduction... to WE...
+> **Theorem 7.**
+> There is an equisatisfiable PSPACE reduction from TWE<sub>k</sub> to TWE<sub>0</sub> and to WE.
+> Therefore, TWE<sub>k</sub>-satisfiability is decidable in PSPACE, uniformly in k.
 
 **Lean** ([`TWE/Decidability.lean:46`](Accordion/TWE/Decidability.lean#L46)):
 
@@ -657,7 +682,7 @@ As already noted, the space bound of this reduction is not proved (see [Not clai
 
 #### 5D. Decidability of bounded TWE
 
-Decidability of bounded TWE follows from Theorem 5 and the decidability of WE (see [Step 4C](#4c-decidability-of-we-and-of-linear-twe)), and is proved by [`Accordion.TWE.Bounded.sat?_iff`](Accordion/TWE/Decidability.lean#L55), followed by the `DecidablePred` instance for satisfiability.
+Decidability of bounded TWE in Theorem 7 follows from the reduction and the decidability of WE (see [Step 4C](#4c-decidability-of-we-and-of-linear-twe)), and is proved by [`Accordion.TWE.Bounded.sat?_iff`](Accordion/TWE/Decidability.lean#L55), followed by the `DecidablePred` instance for satisfiability.
 
 **Lean** ([`TWE/Decidability.lean:51`](Accordion/TWE/Decidability.lean#L51)):
 
@@ -677,8 +702,8 @@ The complexity of the decision procedure is not proved (see [Not claimed](#not-c
 
 ### Dependencies
 
--   Lean, v4.34.1
--   mathlib, v4.34.1
+-   Lean, v4.35.0
+-   mathlib, v4.35.0
 
 ### File structure
 
@@ -712,7 +737,7 @@ The complexity of the decision procedure is not proved (see [Not claimed](#not-c
     - `Symbolic/`
       - [`Soundness.lean`](Accordion/WhileFS/Symbolic/Soundness.lean): proof of soundness
       - [`Completeness.lean`](Accordion/WhileFS/Symbolic/Completeness.lean): proof of completeness
-      - [`Adequacy.lean`](Accordion/WhileFS/Symbolic/Adequacy.lean): Theorem 1
+      - [`Adequacy.lean`](Accordion/WhileFS/Symbolic/Adequacy.lean): Theorems 1 and 2
       - [`Executions.lean`](Accordion/WhileFS/Symbolic/Executions.lean): inversion of symbolic executions
       - `Executions/`
         - [`Defs.lean`](Accordion/WhileFS/Symbolic/Executions/Defs.lean): helper definitions
@@ -730,8 +755,8 @@ The complexity of the decision procedure is not proved (see [Not claimed](#not-c
     - [`Fresh.lean`](Accordion/TWE/Fresh.lean): free and fresh variables
     - `Fresh/`
       - [`Properties.lean`](Accordion/TWE/Fresh/Properties.lean): helper lemmas
-    - [`Hardness.lean`](Accordion/TWE/Hardness.lean): Theorems 2 and 3, and the other theorems of §5
-    - [`Decidability.lean`](Accordion/TWE/Decidability.lean): Theorems 4 and 5, decidability of linear and bounded TWE
+    - [`Hardness.lean`](Accordion/TWE/Hardness.lean): Theorems 3 to 5, and the other theorems of §5
+    - [`Decidability.lean`](Accordion/TWE/Decidability.lean): Theorems 6 and 7, decidability of linear and bounded TWE
     - [`Linear.lean`](Accordion/TWE/Linear.lean): linear TWE
     - `Linear/`
       - [`Properties.lean`](Accordion/TWE/Linear/Properties.lean): helper lemmas
@@ -793,7 +818,7 @@ Run `lake update` and then `lake exe cache get`, so that mathlib is downloaded a
 #### Example
 
 The example below uses the library to prove that the program `create build/../build.log; mkdir build` can never execute to completion.
-By completeness (theorem 1), a completed execution would give a symbolic execution whose path condition `π` is satisfiable; but `π` is not: it requires `build` to be both a directory and absent.
+By completeness (theorem 2), a completed execution would give a symbolic execution whose path condition `π` is satisfiable; but `π` is not: it requires `build` to be both a directory and absent.
 
 ```lean
 import Accordion

@@ -13,7 +13,7 @@ namespace Linear
 
 namespace ToWE
 
-open scoped Accordion.Guess WordModel BigConnectives
+open scoped Accordion.Guess FlatModel BigConnectives
 open FileTree.Focus (follow shapeFollow entriesFollow follow_append)
 
 variable {Γ : Type} {V : TWE.Vars}
@@ -151,7 +151,7 @@ theorem directoryRelation_iff (ℓ ℓ' : List Γ) (R : Finset Γ) (h : TWE.Shap
 
 section Observations
 
-variable [Ord Γ] [DecidableEq Γ] (m : WordModel Γ V) (T : TWE.Tree V)
+variable [Ord Γ] [DecidableEq Γ] (m : FlatModel Γ V) (T : TWE.Tree V)
 
 theorem exists_shape_of_observesEntries {w : List Γ} {R : Finset Γ}
     (hR : ObservesEntries m T w R) : ∃ h, ObservesShape m T w h ∧ (h ≠ .dirc → R = ∅) := by
@@ -197,7 +197,7 @@ end Observations
 
 section Parts
 
-variable [Ord Γ] [DecidableEq Γ] (m : WordModel Γ V)
+variable [Ord Γ] [DecidableEq Γ] (m : FlatModel Γ V)
 
 theorem sat_endpointRewrite_iff (e : BaseEntryObservation Γ V) (h : TWE.Shape) :
     Guess.sat m (endpointRewrite e h) ↔
@@ -240,7 +240,7 @@ theorem satFresh_entriesLocationRewrite_iff {U W : TWE.Free V} (hUW : U ⊆ W)
     (hUW.1.trans ((Finset.subset_insert _ _).trans (Finset.subset_insert _ _)))
   have hL : L ∉ U.path := Fresh.fresh_notMem_of_subset hUW.2.2.1
   have hBB' : B ≠ B' := Fresh.ne_fresh_of_mem (Finset.mem_insert_self _ _)
-  have hsat : ∀ m' : WordModel Γ V, Guess.sat m' ((entriesLocationRewrite e s).run W).1 ↔
+  have hsat : ∀ m' : FlatModel Γ V, Guess.sat m' ((entriesLocationRewrite e s).run W).1 ↔
       m'.toWE.evalWord s.query = m'.toWE.evalWord e.query ∨
       m'.toWE ⊨ ((e.query ⋠ s.query).run W₄).1 ∨
       (m'.toWE.evalWord s.query = m'.toWE.evalWord e.query ++ [m'.σName A] ∧
@@ -256,7 +256,7 @@ theorem satFresh_entriesLocationRewrite_iff {U W : TWE.Free V} (hUW : U ⊆ W)
       Formula.sat, WE.Model.sat_wordEq_iff, WE.Model.evalWord_append, evalWord_nameVar,
       evalWord_pathVar]
     cases s.shape <;>
-      simp [Atom.sat, SetAtom.sat, SetTerm.eval, TWE.Model.evalName, WordModel.toTWE]
+      simp [Atom.sat, SetAtom.sat, SetTerm.eval, TWE.Model.evalName, FlatModel.toTWE]
   rw [directoryRelation_iff]
   constructor
   · rintro ⟨m', hm, hD⟩
@@ -274,14 +274,14 @@ theorem satFresh_entriesLocationRewrite_iff {U W : TWE.Free V} (hUW : U ⊆ W)
     · exact ⟨m, .refl m U, (hsat m).2 (.inl h)⟩
     · obtain ⟨m', hm, h⟩ := (exists_sat_notPrefixFormula_iff m hUW₄ he hs).2 h
       exact ⟨m', hm, (hsat m').2 (.inr (.inl h))⟩
-    · have hm : m ≡[U] m.setName A a := WordModel.congr_setName hA
+    · have hm : m ≡[U] m.setName A a := FlatModel.congr_setName hA
       refine ⟨_, hm, (hsat _).2 (.inr (.inr (.inl ?_)))⟩
       rw [← evalWord_congr hm he, ← evalWord_congr hm hs]
       simpa using And.intro h ha
     · let m' := ((m.setName B b).setName B' b').setPath L K
       have hm : m ≡[U] m' :=
-        ((WordModel.congr_setName hB).trans (WordModel.congr_setName hB')).trans
-          (WordModel.congr_setPath hL)
+        ((FlatModel.congr_setName hB).trans (FlatModel.congr_setName hB')).trans
+          (FlatModel.congr_setPath hL)
       refine ⟨m', hm, (hsat m').2 (.inr (.inr (.inr ?_)))⟩
       rw [← evalWord_congr hm he, ← evalWord_congr hm hs]
       simpa [m', hBB'] using And.intro h hb
@@ -292,7 +292,7 @@ section Case
 
 variable [Ord Γ] [DecidableEq Γ] [TWE.Vars.Comparable V]
 
-theorem satFresh_entriesCase_iff [TWE.Vars.Fresh V] (m : WordModel Γ V) (source : Conj Γ V)
+theorem satFresh_entriesCase_iff [TWE.Vars.Fresh V] (m : FlatModel Γ V) (source : Conj Γ V)
     {U W : TWE.Free V} (hsource : source.free ⊆ U) (hUW : U ⊆ W) (hs : List TWE.Shape) :
     Guess.satFresh m U ((entriesCase source hs).run W).1 ↔ EntriesCaseHolds m source hs := by
   have hentries := fun e (he : e ∈ source.baseEntries) ↦
@@ -347,7 +347,7 @@ theorem satFresh_entriesCase_iff [TWE.Vars.Fresh V] (m : WordModel Γ V) (source
 
 variable [Std.TransOrd Γ] [Std.LawfulEqOrd Γ]
 
-theorem exists_withTrees_sat_of_entriesCaseHolds (m : WordModel Γ V) (source : Conj Γ V)
+theorem exists_withTrees_sat_of_entriesCaseHolds (m : FlatModel Γ V) (source : Conj Γ V)
     (hs : List TWE.Shape) (hlength : hs.length = source.baseEntries.length)
     (hshapes : ∀ s ∈ source.baseShapes,
       ObservesShape m (.var s.tree) (m.toWE.evalWord s.query) s.shape)
@@ -390,7 +390,7 @@ theorem exists_withTrees_sat_of_entriesCaseHolds (m : WordModel Γ V) (source : 
   by_cases hdirc : h = .dirc
   · subst hdirc
     have := hθdirectories _ (List.mem_map_of_mem (f := fun e ↦ _) (mem_caseDirectories.2 hp))
-    simpa [ObservesEntries, WordModel.withTrees, TWE.Model.evalTree, WordModel.toTWE] using this
+    simpa [ObservesEntries, FlatModel.withTrees, TWE.Model.evalTree, FlatModel.toTWE] using this
   · rw [(hends _ hp).2 hdirc]
     exact observesEntries_of_observesShape _ _
       (hθ ⟨e.tree, e.query, h⟩ (List.mem_append_right _ (List.mem_map_of_mem hp))) hdirc

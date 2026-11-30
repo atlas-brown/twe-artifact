@@ -18,15 +18,9 @@ where
   | ⊤ => isTrue trivial
   | ⊥ => isFalse not_false
   | .atom a => inferInstanceAs (Decidable (Sat.sat m a))
-  | φ ⋏ ψ =>
-      letI := go φ; letI := go ψ
-      inferInstanceAs (Decidable (m ⊨ φ ∧ m ⊨ ψ))
-  | φ ⋎ ψ =>
-      letI := go φ; letI := go ψ
-      inferInstanceAs (Decidable (m ⊨ φ ∨ m ⊨ ψ))
-  | ∼φ =>
-      letI := go φ
-      inferInstanceAs (Decidable (¬ m ⊨ φ))
+  | φ ⋏ ψ => @instDecidableAnd _ _ (go φ) (go ψ)
+  | φ ⋎ ψ => @instDecidableOr _ _ (go φ) (go ψ)
+  | ∼φ => @instDecidableNot _ (go φ)
 
 theorem sat_bigConj (m : M) (Φ : List (Formula A)) :
     m ⊨ bigConj Φ ↔ ∀ φ ∈ Φ, m ⊨ φ := by

@@ -132,7 +132,6 @@ theorem cases_head (h : (c, s) ⇝* (c', s')) :
     (c' = c ∧ s' = s) ∨ ∃ c₁ s₁, ((c, s) ⇝ (c₁, s₁)) ∧ ((c₁, s₁) ⇝* (c', s')) := by
   induction h with
   | refl => exact .inl ⟨rfl, rfl⟩
-  | single h => exact .inr ⟨_, _, h, .refl⟩
   | trans _ hs ih =>
       rcases ih with ⟨rfl, rfl⟩ | ⟨c₁, s₁, h₁, hm⟩
       · exact .inr ⟨_, _, hs, .refl⟩
@@ -149,11 +148,6 @@ theorem seq_inv (h : (.seq a b, s) ⇝* (c', s')) :
   generalize hc : Command.seq a b = c at h
   induction h with
   | refl => subst hc; exact .inl ⟨a, rfl, .refl⟩
-  | single hs =>
-      subst hc
-      rcases hs.seq_inv with ⟨rfl, rfl, rfl⟩ | ⟨a', rfl, ha⟩
-      · exact .inr ⟨_, .refl, .refl⟩
-      · exact .inl ⟨a', rfl, .single ha⟩
   | trans _ hs ih =>
       rcases ih with ⟨a', rfl, ha⟩ | ⟨s'', ha, hb⟩
       · rcases hs.seq_inv with ⟨rfl, rfl, rfl⟩ | ⟨a'', rfl, hs'⟩

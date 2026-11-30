@@ -54,7 +54,7 @@ inductive Atom (Γ : Type) (V : Vars) where
   | treeWalkShape (p : Path Γ V) (τ : V.Tree) (h : TWE.Shape)
   | pathMem (p : Path Γ V) (r : Regex Γ)
 
-/-- A formula of word equations with shapes and regular constraints (§5.2). -/
+/-- A formula of word equations with shapes and regular constraints (§5.3). -/
 abbrev Formula (Γ : Type) (V : Vars) := Accordion.Formula (Atom Γ V)
 
 scoped notation:60 p:61 " ≐ " q:61 => Accordion.Formula.atom (Atom.pathEq p q)

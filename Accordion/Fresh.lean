@@ -8,7 +8,7 @@ public import Mathlib.Data.Fintype.EquivFin
 
 namespace Accordion
 
-/-- A supply of fresh elements: one outside every finite set (§6). -/
+/-- A supply of fresh elements: one outside every finite set. -/
 class Fresh (α : Type) where
   fresh : Finset α → α
   fresh_notMem (s : Finset α) : fresh s ∉ s

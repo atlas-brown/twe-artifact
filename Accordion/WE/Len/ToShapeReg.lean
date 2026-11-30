@@ -15,7 +15,7 @@ variable {Γ : Type} {V : Vars}
 
 namespace Formula
 
-/-- The reduction of WE + LEN to WE + SHAPE + REG (§5.2). -/
+/-- The reduction of WE + LEN to WE + SHAPE + REG (§5.3). -/
 @[grind]
 def toShapeReg [Inhabited Γ] (φ : Formula Γ V) :
     ShapeReg.Formula (LenEq.ToShapeReg.Alphabet Γ) (LenEq.ToShapeReg.Vars (V.Letter ⊕ V.Word)) :=

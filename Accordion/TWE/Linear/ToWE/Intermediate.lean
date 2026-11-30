@@ -80,7 +80,7 @@ inductive SetAtom (Γ : Type) (V : TWE.Vars) where
   | eq (positive : Bool) (left right : SetTerm Γ V)
   | mem (positive : Bool) (name : TWE.Name Γ V) (set : SetTerm Γ V)
 
-/-- An atom of the formulas between the rewrites (Fig. 8). -/
+/-- An atom of the formulas between the rewrites (Fig. 9). -/
 inductive Atom (Γ : Type) (V : TWE.Vars) where
   | word (F : WordFormula Γ V)
   | shape (T : TWE.Tree V) (ℓ : Word Γ V) (h : TWE.Shape)
@@ -131,7 +131,7 @@ scoped instance : Coe (Atom Γ V) (Guess (Conj Γ V)) := ⟨InjectAtom.inject⟩
 
 /-- A model with linear values: component variables denote names, and path variables and
 locations denote words. -/
-structure WordModel (Γ : Type) [Ord Γ] (V : TWE.Vars) where
+structure FlatModel (Γ : Type) [Ord Γ] (V : TWE.Vars) where
   σName : V.Name → Γ
   σComp : V.Comp → Γ
   σPath : V.Path → WE.GroundWord Γ
@@ -139,11 +139,11 @@ structure WordModel (Γ : Type) [Ord Γ] (V : TWE.Vars) where
   σSet  : V.Set → Finset Γ
   θ     : V.Tree → { f : FileTree.Focus Γ // f.Canonical }
 
-namespace WordModel
+namespace FlatModel
 
 variable [Ord Γ]
 
-def toTWE (m : WordModel Γ V) : TWE.Model Γ V where
+def toTWE (m : FlatModel Γ V) : TWE.Model Γ V where
   σName := m.σName
   σComp x := .name (m.σComp x)
   σPath x := (m.σPath x : Accordion.Path Γ)
@@ -151,37 +151,37 @@ def toTWE (m : WordModel Γ V) : TWE.Model Γ V where
   σSet := m.σSet
   θ x := (m.θ x).1
 
-def toWE (m : WordModel Γ V) : WE.Model Γ (Vars V) where
+def toWE (m : FlatModel Γ V) : WE.Model Γ (Vars V) where
   σLetter := Sum.elim m.σName m.σComp
   σWord := Sum.elim m.σPath m.σLoc
 
-end WordModel
+end FlatModel
 
-def ObservesShape [Ord Γ] (m : WordModel Γ V) (T : TWE.Tree V) (w : List Γ) (h : TWE.Shape) :
+def ObservesShape [Ord Γ] (m : FlatModel Γ V) (T : TWE.Tree V) (w : List Γ) (h : TWE.Shape) :
     Prop :=
   ∃ f, m.toTWE.evalTree T = some f ∧ shapeFollow f w = some h
 
-def ObservesEntries [Ord Γ] [DecidableEq Γ] (m : WordModel Γ V) (T : TWE.Tree V) (w : List Γ)
+def ObservesEntries [Ord Γ] [DecidableEq Γ] (m : FlatModel Γ V) (T : TWE.Tree V) (w : List Γ)
     (N : Finset Γ) : Prop :=
   ∃ f, m.toTWE.evalTree T = some f ∧ entriesFollow f w = some N
 
-def TWESetAtom.sat [Ord Γ] [DecidableEq Γ] (m : WordModel Γ V) : TWESetAtom Γ V → Prop
+def TWESetAtom.sat [Ord Γ] [DecidableEq Γ] (m : FlatModel Γ V) : TWESetAtom Γ V → Prop
   | .eq positive s t => if positive then m.toTWE ⊨ s ≐ t else ¬m.toTWE ⊨ s ≐ t
   | .mem positive a s => if positive then m.toTWE ⊨ a ∈̇ s else ¬m.toTWE ⊨ a ∈̇ s
 
-def SetTerm.eval [Ord Γ] [DecidableEq Γ] (m : WordModel Γ V) : SetTerm Γ V → Finset Γ
+def SetTerm.eval [Ord Γ] [DecidableEq Γ] (m : FlatModel Γ V) : SetTerm Γ V → Finset Γ
   | .var x => m.σSet x
   | .empty => ∅
   | .insert name set => Insert.insert (m.toTWE.evalName name) (set.eval m)
 
-def SetAtom.sat [Ord Γ] [DecidableEq Γ] (m : WordModel Γ V) : SetAtom Γ V → Prop
+def SetAtom.sat [Ord Γ] [DecidableEq Γ] (m : FlatModel Γ V) : SetAtom Γ V → Prop
   | .eq positive left right =>
       if positive then left.eval m = right.eval m else left.eval m ≠ right.eval m
   | .mem positive name set =>
       if positive then m.toTWE.evalName name ∈ set.eval m
       else m.toTWE.evalName name ∉ set.eval m
 
-def Atom.sat [Ord Γ] [DecidableEq Γ] (m : WordModel Γ V) : Atom Γ V → Prop
+def Atom.sat [Ord Γ] [DecidableEq Γ] (m : FlatModel Γ V) : Atom Γ V → Prop
   | .word F => m.toWE ⊨ F
   | .shape T ℓ h => ObservesShape m T (m.toWE.evalWord ℓ) h
   | .undefined T ℓ => ¬∃ h, ObservesShape m T (m.toWE.evalWord ℓ) h
@@ -189,13 +189,13 @@ def Atom.sat [Ord Γ] [DecidableEq Γ] (m : WordModel Γ V) : Atom Γ V → Prop
   | .set α => α.sat m
   | .tweSet α => α.sat m
 
-def Conj.sat [Ord Γ] [DecidableEq Γ] (m : WordModel Γ V) (β : Conj Γ V) : Prop :=
+def Conj.sat [Ord Γ] [DecidableEq Γ] (m : FlatModel Γ V) (β : Conj Γ V) : Prop :=
   ∀ α ∈ β, α.sat m
 
 def Conj.SAT [Ord Γ] [DecidableEq Γ] (β : Conj Γ V) : Prop :=
-  ∃ m : WordModel Γ V, Conj.sat m β
+  ∃ m : FlatModel Γ V, Conj.sat m β
 
-/-- A fragment of the formulas between the rewrites, given by the atoms it allows (Fig. 8). -/
+/-- A fragment of the formulas between the rewrites, given by the atoms it allows (Fig. 9). -/
 abbrev Fragment (Γ : Type) (V : TWE.Vars) := Atom Γ V → Prop
 
 def Atom.WalksRewritten : Atom Γ V → Prop
@@ -227,12 +227,12 @@ def Atom.updates : Atom Γ V → List (TWE.Tree V)
   | .shape T _ _ | .undefined T _ | .entries _ T _ => T.updates
   | _ => []
 
-def Atom.DefinedIn [Ord Γ] (α : Atom Γ V) (m : WordModel Γ V) : Prop :=
+def Atom.DefinedIn [Ord Γ] (α : Atom Γ V) (m : FlatModel Γ V) : Prop :=
   ∀ u ∈ α.updates, (m.toTWE.evalTree u).isSome
 
 /-- `β` forces its updates to be defined, as it does when it contains `u↓` for each update `u`. -/
 def Conj.UpdatesDefined [Ord Γ] [DecidableEq Γ] (β : Conj Γ V) : Prop :=
-  ∀ m : WordModel Γ V, (∀ α ∈ β, α.sat m ∨ ¬α.DefinedIn m) → ∀ α ∈ β, α.DefinedIn m
+  ∀ m : FlatModel Γ V, (∀ α ∈ β, α.sat m ∨ ¬α.DefinedIn m) → ∀ α ∈ β, α.DefinedIn m
 
 end ToWE
 
@@ -267,11 +267,11 @@ scoped notation "⊤" => (pure [] : Guess (List _))
 /-- The empty disjunction. -/
 scoped notation "⊥" => (failure : Guess _)
 
-def sat [Ord Γ] [DecidableEq Γ] (m : WordModel Γ V) (D : Guess (Conj Γ V)) : Prop :=
+def sat [Ord Γ] [DecidableEq Γ] (m : FlatModel Γ V) (D : Guess (Conj Γ V)) : Prop :=
   ∃ β ∈ D, Conj.sat m β
 
 def SAT [Ord Γ] [DecidableEq Γ] (D : Guess (Conj Γ V)) : Prop :=
-  ∃ m : WordModel Γ V, sat m D
+  ∃ m : FlatModel Γ V, sat m D
 
 def AllAtoms (P : Atom Γ V → Prop) (D : Guess (Conj Γ V)) : Prop :=
   ∀ β ∈ D, ∀ α ∈ β, P α

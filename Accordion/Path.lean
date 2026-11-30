@@ -51,7 +51,7 @@ def norm : Path Γ → Path Γ
   | .app p .self => norm p
   | .app p .parent => dir (norm p)
 
-/-- A path is linear when every component is a name (Fig. 5). -/
+/-- A path is linear when every component is a name (§6.1). -/
 def Linear : Path Γ → Prop
   | .nil => True
   | .app p (.name _) => Linear p

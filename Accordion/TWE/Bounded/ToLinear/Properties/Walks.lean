@@ -12,7 +12,7 @@ namespace Bounded
 
 namespace ToLinear
 
-open Linear.ToWE (WordModel evalTree_canonical σLoc_toTWE)
+open Linear.ToWE (FlatModel evalTree_canonical σLoc_toTWE)
 open WE (GroundWord)
 open FileTree (Zipper)
 
@@ -76,7 +76,7 @@ theorem traverse_blocksPath (hbase : base.Canonical) (w : List Γ) (r : List (St
 end Traverse
 
 theorem sat_treeWalk_sourceModel_iff [Ord Γ] [Std.TransOrd Γ] [Std.LawfulEqOrd Γ] [DecidableEq Γ]
-    [TWE.Vars.Comparable V] (δ : VariableDecomposition V) (M : WordModel Γ V)
+    [TWE.Vars.Comparable V] (δ : VariableDecomposition V) (M : FlatModel Γ V)
     {P : TWE.Path Γ V} {w : List Γ} {r : List (Step × List Γ)}
     (hP : (sourceModel δ M).evalPath P = blocksPath w r) (T : TWE.Tree V) (ℓ : V.Loc)
     {Ys : List V.Loc} {Y : V.Loc} (hYs : Ys.map M.σLoc = prefixWords w r)

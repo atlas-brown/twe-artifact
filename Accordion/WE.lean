@@ -14,7 +14,7 @@ abbrev GroundWord (Γ : Type) := List Γ
 
 namespace GroundWord
 
-def length (w : GroundWord Γ) : Nat :=
+def length {Γ : Type} (w : GroundWord Γ) : Nat :=
   List.length w
 
 end GroundWord

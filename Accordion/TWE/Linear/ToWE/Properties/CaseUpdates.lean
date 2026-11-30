@@ -50,7 +50,7 @@ namespace ToWE
 
 open scoped Accordion.Guess BigConnectives
 
-theorem evalTree_eq_none_of_mem_updates [Ord Γ] {m : WordModel Γ V} {u U : TWE.Tree V}
+theorem evalTree_eq_none_of_mem_updates [Ord Γ] {m : FlatModel Γ V} {u U : TWE.Tree V}
     (h : u ∈ U.updates) (hu : m.toTWE.evalTree u = none) : m.toTWE.evalTree U = none := by
   induction U with
   | select T l ih => simp [TWE.Model.evalTree, ih h]
@@ -104,7 +104,7 @@ theorem allAtoms_flatMap_assumeDefined {defined : List (TWE.Tree V)} {P : Atom �
     · exact (List.mem_singleton.1 ha) ▸ hE γ hγ α hα
     · cases ha
 
-variable [Ord Γ] [DecidableEq Γ] {m : WordModel Γ V} {defined : List (TWE.Tree V)}
+variable [Ord Γ] [DecidableEq Γ] {m : FlatModel Γ V} {defined : List (TWE.Tree V)}
 
 theorem sat_assumeDefined_iff {α : Atom Γ V}
     (hexact : ∀ u ∈ α.updates, u ∈ defined ↔ (m.toTWE.evalTree u).isSome) :
@@ -183,7 +183,7 @@ theorem run_caseUpdates_mem_entriesNamed (hβ : ∀ α ∈ β, α.EntriesNamed) 
 
 variable [Ord Γ] [DecidableEq Γ]
 
-theorem mem_defined_iff_isSome_of_sat_updateCase {m : WordModel Γ V}
+theorem mem_defined_iff_isSome_of_sat_updateCase {m : FlatModel Γ V}
     {defined us : List (TWE.Tree V)} (hupdates : ∀ u ∈ us, ∃ T l T', u = .update T l T')
     (hclosed : ∀ u ∈ us, ∀ v ∈ u.updates, v ∈ us)
     (hcases : ∀ u ∈ us, ∃ δ ∈ updateCase defined u,
@@ -207,7 +207,7 @@ theorem run_caseUpdates_equisat (U : TWE.Free V) :
     Guess.SAT ((caseUpdates β).run U).1 ↔ β.SAT := by
   rw [run_caseUpdates]
   set us := (β.flatMap Atom.updates).dedup
-  have hexact {m : WordModel Γ V} {defined : List (TWE.Tree V)}
+  have hexact {m : FlatModel Γ V} {defined : List (TWE.Tree V)}
       (h : ∀ u ∈ us, u ∈ defined ↔ (m.toTWE.evalTree u).isSome) :=
     (allAtoms_all_updateCase β defined).mono fun α hα u hu ↦ h u (hα.1 u hu)
   constructor

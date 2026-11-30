@@ -20,10 +20,10 @@ def fileType {Γ : Type} : FileTree Γ → FileType
 
 end FileTree
 
-/-- A directory value: the set of its entry names (Fig. 4). -/
+/-- A directory value: the set of its entry names (Fig. 2). -/
 abbrev Directory (Γ : Type) := Finset Γ
 
-/-- A value (Fig. 2, Fig. 4). -/
+/-- A value (Fig. 2). -/
 inductive Val (Γ : Type) where
   | bool (b : Bool)
   | path (p : Path Γ)
@@ -59,7 +59,7 @@ inductive Command (Γ X : Type) where
   | stat (x : X) (e : Expr Γ X)
   | realpath (x : X) (e : Expr Γ X)
   | opendir (x : X) (e : Expr Γ X)
-  | readdir (r x y : X) (e : Expr Γ X)
+  | readdir (x y : X) (e : Expr Γ X)
 
 /-- A store, mapping program variables to values (Fig. 4). -/
 abbrev Store (Γ X : Type) := X → Option (Val Γ)
@@ -247,19 +247,19 @@ inductive Step : (c : Command Γ X) → (ς : State Γ X) → (c' : Command Γ X
           ⟨ρ, τ⟩
           .skip
           ⟨ρ[x ↦ (.directory (FileTree.Entries.dom δ))], τ⟩
-  | readdirNil {r x y e ρ τ}
+  | readdirNil {x y e ρ τ}
       : (e ⇓[ρ] .directory ∅)
-      → Step (.readdir r x y e)
+      → Step (.readdir x y e)
           ⟨ρ, τ⟩
           .skip
-          ⟨(ρ[r ↦ (.bool false)])[x ↦ (.directory ∅)], τ⟩
-  | readdirCons {r x y e ρ τ a Δ}
+          ⟨ρ[x ↦ (.directory ∅)], τ⟩
+  | readdirCons {x y e ρ τ a Δ}
       : (e ⇓[ρ] .directory Δ)
       → a ∈ Δ
-      → Step (.readdir r x y e)
+      → Step (.readdir x y e)
           ⟨ρ, τ⟩
           .skip
-          ⟨((ρ[r ↦ (.bool true)])[x ↦ (.directory (Δ.erase a))])[y ↦
+          ⟨(ρ[x ↦ (.directory (Δ.erase a))])[y ↦
             (.path (Path.init (.name a)))], τ⟩
 
 notation:50 "(" c ", " ς ")" " ⟶ " "(" c' ", " ς' ")" => Step c ς c' ς'
@@ -269,9 +269,6 @@ inductive Multistep : (c : Command Γ X) → (ς : State Γ X) → (c' : Command
     (ς' : State Γ X) → Prop
   | refl {c ς}
       : Multistep c ς c ς
-  | single {c ς c' ς'}
-      : Step c ς c' ς'
-      → Multistep c ς c' ς'
   | trans {c ς c'' ς'' c' ς'}
       : Multistep c ς c'' ς''
       → Step c'' ς'' c' ς'
