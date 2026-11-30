@@ -12,7 +12,7 @@ namespace Bounded
 
 namespace ToLinear
 
-open Linear.ToWE (WordModel WordModel.evalPath)
+open Linear.ToWE (FlatModel FlatModel.evalPath)
 open WE (GroundWord)
 
 variable {Γ : Type} {V : TWE.Vars}
@@ -153,7 +153,7 @@ private theorem lookup_map_self {α β : Type} [DecidableEq α] {xs : List α} {
 
 theorem exists_sourceModel_modelDecomposition [Ord Γ] [Nonempty Γ] [TWE.Vars.Comparable V]
     [TWE.Vars.Fresh V] (m : TWE.Model Γ V) (wf : m.WF) (φ : TWE.Formula Γ V) :
-    ∃ M : WordModel Γ V, TWE.Model.EqOn (sourceModel (modelDecomposition m φ) M) m φ.free := by
+    ∃ M : FlatModel Γ V, TWE.Model.EqOn (sourceModel (modelDecomposition m φ) M) m φ.free := by
   obtain ⟨a⟩ := ‹Nonempty Γ›
   obtain ⟨σ, -, blocks⟩ := exists_words_freshDecompositions (TWE.Formula.pathVars φ)
     (fun X ↦ splitPath (m.σPath X)) φ.free (fun _ ↦ [])
@@ -190,7 +190,7 @@ section Equivalence
 variable [Ord Γ] [DecidableEq Γ] [TWE.Vars.Comparable V] [TWE.Vars.Fresh V]
 
 theorem VariableDecomposition.isBounded_iff_boundedAt_sourceModel (k : Nat)
-    (δ : VariableDecomposition V) (M : WordModel Γ V)
+    (δ : VariableDecomposition V) (M : FlatModel Γ V)
     (φ : TWE.Formula Γ V) : δ.isBounded k φ = true ↔ (sourceModel δ M).BoundedAt k φ := by
   simp only [VariableDecomposition.isBounded, TWE.Model.BoundedAt, List.all_eq_true,
     decide_eq_true_eq]
@@ -208,7 +208,7 @@ theorem mem_boundedDecompositions {k : Nat} {φ : TWE.Formula Γ V} {δ : Variab
 variable [Std.TransOrd Γ] [Std.LawfulEqOrd Γ]
 
 theorem linearTranslation_equisat [Nonempty Γ] (k : Nat) (φ : TWE.Formula Γ V) :
-    (∃ δ ∈ boundedDecompositions k φ, ∃ M : WordModel Γ V, M.toTWE ⊨ linearTranslation δ φ) ↔
+    (∃ δ ∈ boundedDecompositions k φ, ∃ M : FlatModel Γ V, M.toTWE ⊨ linearTranslation δ φ) ↔
       Bounded.Formula.SAT k φ := by
   simp only [exists_sat_linearTranslation_iff]
   constructor

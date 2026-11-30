@@ -12,7 +12,7 @@ namespace Linear
 
 namespace ToWE
 
-open scoped Accordion.Guess WordModel
+open scoped Accordion.Guess FlatModel
 
 variable {Γ : Type} {V : TWE.Vars} [TWE.Vars.Comparable V]
   {rule : Atom Γ V → FreshM V (Guess (Conj Γ V))}
@@ -76,12 +76,12 @@ theorem allAtoms_rank_eq_zero_rewriteAtoms (f : Atom Γ V → Nat)
   · exact (hβ α hα).trans (le_sum_map (fun α ↦ 2 * α.treeSize + 1) hα)
   · omega
 
-variable [Ord Γ] [DecidableEq Γ] {cond : Atom Γ V → WordModel Γ V → Prop}
+variable [Ord Γ] [DecidableEq Γ] {cond : Atom Γ V → FlatModel Γ V → Prop}
 
 theorem rewritePass_sat_or
     (hrule : ∀ α U, α.free ⊆ U → SatPreservingIn (cond α) U [α] ((rule α).run U).1)
     (hcond : ∀ α U m, cond α m → Guess.AllAtoms (cond · m) ((rule α).run U).1)
-    (m : WordModel Γ V) :
+    (m : FlatModel Γ V) :
     ∀ (rest done γ : Conj Γ V), γ ∈ rewritePass rule done rest →
       (∀ a ∈ γ, a.sat m ∨ ¬cond a m) → ∀ a ∈ done ++ rest, a.sat m ∨ ¬cond a m
   | [], done, γ, hγ, h => by simp_all [rewritePass]
@@ -104,7 +104,7 @@ theorem rewritePass_sat_or
 theorem rewriteAtoms_sat_or
     (hrule : ∀ α U, α.free ⊆ U → SatPreservingIn (cond α) U [α] ((rule α).run U).1)
     (hcond : ∀ α U m, cond α m → Guess.AllAtoms (cond · m) ((rule α).run U).1)
-    (β : Conj Γ V) (m : WordModel Γ V) :
+    (β : Conj Γ V) (m : FlatModel Γ V) :
     ∀ γ ∈ rewriteAtoms rule β, (∀ a ∈ γ, a.sat m ∨ ¬cond a m) →
       ∀ a ∈ β, a.sat m ∨ ¬cond a m :=
   Function.Iterate.rec (fun D ↦ ∀ γ ∈ D, (∀ a ∈ γ, a.sat m ∨ ¬cond a m) →
@@ -126,7 +126,7 @@ theorem rewritePass_sat
     (hrule : ∀ α U, α.free ⊆ U → SatPreservingIn (cond α) U [α] ((rule α).run U).1)
     (hcond : ∀ α U m, cond α m → Guess.AllAtoms (cond · m) ((rule α).run U).1)
     (hcongr : ∀ α U m m', α.free ⊆ U → m ≡[U] m' → cond α m → cond α m') :
-    ∀ (rest done : Conj Γ V) (m : WordModel Γ V), (∀ a ∈ done ++ rest, cond a m) →
+    ∀ (rest done : Conj Γ V) (m : FlatModel Γ V), (∀ a ∈ done ++ rest, cond a m) →
       Conj.sat m (done ++ rest) →
       ∃ m' γ, γ ∈ rewritePass rule done rest ∧ Conj.sat m' γ ∧ ∀ a ∈ γ, cond a m'
   | [], done, m, hc, h => ⟨m, done, by simp [rewritePass], by simpa using h, by simpa using hc⟩
@@ -158,7 +158,7 @@ theorem rewriteAtoms_sat
     (hrule : ∀ α U, α.free ⊆ U → SatPreservingIn (cond α) U [α] ((rule α).run U).1)
     (hcond : ∀ α U m, cond α m → Guess.AllAtoms (cond · m) ((rule α).run U).1)
     (hcongr : ∀ α U m m', α.free ⊆ U → m ≡[U] m' → cond α m → cond α m')
-    (β : Conj Γ V) (m : WordModel Γ V) (hβ : ∀ a ∈ β, cond a m)
+    (β : Conj Γ V) (m : FlatModel Γ V) (hβ : ∀ a ∈ β, cond a m)
     (h : Conj.sat m β) : ∃ m', Guess.sat m' (rewriteAtoms rule β) :=
   have ⟨m', γ, hγ, hsat, _⟩ := Function.Iterate.rec
     (fun D ↦ ∃ m' γ, γ ∈ D ∧ Conj.sat m' γ ∧ ∀ a ∈ γ, cond a m')

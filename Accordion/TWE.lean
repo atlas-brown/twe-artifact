@@ -156,7 +156,6 @@ meta def unexpandUpdate : Lean.PrettyPrinter.Unexpander
 /-- An atomic proposition of TWE (Fig. 5). -/
 inductive Atom (Γ : Type) (V : Vars) where
   | pathEq (p q : Path Γ V)
-  | pathIsLin (p : Path Γ V)
   | treeWalk (p : Path Γ V) (τ : Tree V) (l : V.Loc)
   | treeShape (τ : Tree V) (h : Shape)
   | setEq (s s' : Set Γ V)
@@ -169,7 +168,6 @@ open scoped Accordion.Formula
 
 -- Atoms above the connectives, which sit above `=`/`⊨` (50).
 scoped notation:60 p:61 " ≐ " q:61 => Accordion.Formula.atom (Atom.pathEq p q)
-scoped notation:60 "Lin " p:61 => Accordion.Formula.atom (Atom.pathIsLin p)
 scoped notation:60 τ:61 " ⊢ " p " ⇝ " l:61 => Accordion.Formula.atom (Atom.treeWalk p τ l)
 scoped notation:60 τ:61 " ∶ " h:61 => Accordion.Formula.atom (Atom.treeShape τ h)
 scoped notation:60 s:61 " ≐ " s':61 => Accordion.Formula.atom (Atom.setEq s s')
@@ -268,7 +266,6 @@ def evalNameSet [DecidableEq Γ] (m : Model Γ V) :
 /-- Satisfaction of an atom in a model (Fig. 5). -/
 def satAtom [DecidableEq Γ] (m : Model Γ V) : Atom Γ V → Prop
   | .pathEq p q => m.evalPath p = m.evalPath q
-  | .pathIsLin p => (m.evalPath p).Linear
   | .treeWalk p τ l =>
       match m.evalTree τ with
       | some (.tree τ') =>
@@ -294,7 +291,7 @@ def satAtom [DecidableEq Γ] (m : Model Γ V) : Atom Γ V → Prop
 instance [DecidableEq Γ] : Sat (Model Γ V) (Atom Γ V) where
   sat := satAtom
 
-/-- A model is well-formed when its locations are linear and its trees canonical (§4.2). -/
+/-- A model is well-formed when its locations are linear and its trees canonical (§4.1). -/
 def WF (m : Model Γ V) : Prop :=
   (∀ l, (m.σLoc l).Linear) ∧ (∀ x, (m.θ x).Canonical)
 

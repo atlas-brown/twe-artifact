@@ -15,7 +15,7 @@ variable {Γ : Type} {V : Vars}
 
 namespace Formula
 
-/-- The reduction of WE + LEN to WE + WALK (§5.1). -/
+/-- The reduction of WE + LEN to WE + WALK (§5.2). -/
 @[grind]
 def toWalk [Inhabited Γ] (φ : Formula Γ V) :
     Walk.Formula Γ (LenEq.ToWalk.Vars Γ (ToLenEq.Vars V)) :=

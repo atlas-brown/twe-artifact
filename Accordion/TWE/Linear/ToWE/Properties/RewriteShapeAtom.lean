@@ -12,13 +12,13 @@ namespace Linear
 
 namespace ToWE
 
-open scoped Accordion.Guess WordModel BigConnectives
+open scoped Accordion.Guess FlatModel BigConnectives
 open WE (GroundWord)
 open FileTree.Focus (follow shapeFollow entriesFollow follow_append map_snd_resolve_descend)
 
 variable {Γ : Type} {V : TWE.Vars}
 
-theorem observesShape_select_iff [Ord Γ] (m : WordModel Γ V) (T : TWE.Tree V) (l : V.Loc)
+theorem observesShape_select_iff [Ord Γ] (m : FlatModel Γ V) (T : TWE.Tree V) (l : V.Loc)
     (query : List Γ) (h : TWE.Shape) :
     ObservesShape m (.select T l) query h ↔ ObservesShape m T (m.σLoc l ++ query) h := by
   have hselect : m.toTWE.evalTree (.select T l) =
@@ -35,7 +35,7 @@ theorem observesShape_select_iff [Ord Γ] (m : WordModel Γ V) (T : TWE.Tree V) 
   · simp
   · cases hf : follow base (m.σLoc l) <;> simp [hf]
 
-theorem sat_updateDefined_iff [Ord Γ] [DecidableEq Γ] (m : WordModel Γ V) (T : TWE.Tree V)
+theorem sat_updateDefined_iff [Ord Γ] [DecidableEq Γ] (m : FlatModel Γ V) (T : TWE.Tree V)
     (l : V.Loc) (T' : TWE.Tree V) :
     Guess.sat m (updateDefined T ↑l T') ↔ (m.toTWE.evalTree (.update T l T')).isSome := by
   rw [TWE.Model.isSome_evalTree_update_iff]
@@ -51,7 +51,7 @@ theorem sat_updateDefined_iff [Ord Γ] [DecidableEq Γ] (m : WordModel Γ V) (T 
     rcases m.toTWE.evalTree T' with _ | (_ | (_ | _)) | _ <;>
     simp [FileTree.Focus.shape]
 
-theorem sat_updateUndefined_iff [Ord Γ] [DecidableEq Γ] (m : WordModel Γ V) (T : TWE.Tree V)
+theorem sat_updateUndefined_iff [Ord Γ] [DecidableEq Γ] (m : FlatModel Γ V) (T : TWE.Tree V)
     (l : V.Loc) (T' : TWE.Tree V) :
     Guess.sat m (updateUndefined T ↑l T') ↔ ¬(m.toTWE.evalTree (.update T l T')).isSome := by
   rw [TWE.Model.isSome_evalTree_update_iff]
@@ -70,10 +70,10 @@ theorem sat_updateUndefined_iff [Ord Γ] [DecidableEq Γ] (m : WordModel Γ V) (
 /-- Stated for an atom `atom T w` that means `P m T w`, so that it serves both `T[w] ∶ h` and
 `T[w]↑`. -/
 theorem satFresh_updateCases [Ord Γ] [DecidableEq Γ] [TWE.Vars.Comparable V]
-    [TWE.Vars.Fresh V] (m : WordModel Γ V) {U W : TWE.Free V} (T : TWE.Tree V) (l : V.Loc)
+    [TWE.Vars.Fresh V] (m : FlatModel Γ V) {U W : TWE.Free V} (T : TWE.Tree V) (l : V.Loc)
     (T' : TWE.Tree V) (ℓ : Word Γ V) (hT : T.free ⊆ U) (hl : l ∈ U.loc) (hT' : T'.free ⊆ U)
     (hℓ : Word.free ℓ ⊆ U) (atom : TWE.Tree V → Word Γ V → Atom Γ V)
-    (P : WordModel Γ V → TWE.Tree V → List Γ → Prop)
+    (P : FlatModel Γ V → TWE.Tree V → List Γ → Prop)
     (hatom : ∀ m T w, (atom T w).sat m ↔ P m T (m.toWE.evalWord w))
     (hP : ∀ m m' T w, m ≡[U] m' → T.free ⊆ U → (P m T w ↔ P m' T w))
     (K : V.Path) (hK : K ∉ U.path) (hUW : U ⊆ W) :
@@ -94,7 +94,7 @@ theorem satFresh_updateCases [Ord Γ] [DecidableEq Γ] [TWE.Vars.Comparable V]
       exact ⟨m'.σPath K, by rw [evalWord_congr hm hℓ, hword, hm.σLoc_eq hl],
         (hP m m' T' _ hm hT').2 hP'⟩
     · rintro ⟨suffix, hword, hP'⟩
-      have hm : m ≡[U] m.setPath K suffix := WordModel.congr_setPath hK
+      have hm : m ≡[U] m.setPath K suffix := FlatModel.congr_setPath hK
       refine ⟨_, hm, ?_, (hP _ _ T' _ hm hT').1 (by simpa using hP')⟩
       rw [← evalWord_congr hm hℓ, hword]
       simp
@@ -111,7 +111,7 @@ theorem satFresh_updateCases [Ord Γ] [DecidableEq Γ] [TWE.Vars.Comparable V]
       exact ⟨m', hm, hsat, by rw [← evalWord_congr hm hℓ]; exact (hP m m' T _ hm hT).1 hP'⟩
 
 theorem not_exists_observesShape_update_iff [Ord Γ] [Std.TransOrd Γ] [Std.LawfulEqOrd Γ]
-    (m : WordModel Γ V)
+    (m : FlatModel Γ V)
     {T replacement : TWE.Tree V} {l : V.Loc}
     (hdefined : (m.toTWE.evalTree (.update T l replacement)).isSome) (query : List Γ) :
     (¬∃ h, ObservesShape m (.update T l replacement) query h) ↔
@@ -124,28 +124,28 @@ theorem not_exists_observesShape_update_iff [Ord Γ] [Std.TransOrd Γ] [Std.Lawf
   · have hne : ∀ s, query ≠ m.σLoc l ++ s := fun s h ↦ hp ⟨s, h.symm⟩
     simp [hp, hne]
 
-theorem observesShape_file_iff [Ord Γ] (m : WordModel Γ V) (w : List Γ) (h : TWE.Shape) :
+theorem observesShape_file_iff [Ord Γ] (m : FlatModel Γ V) (w : List Γ) (h : TWE.Shape) :
     ObservesShape m .file w h ↔ h = .file ∧ w = [] := by
   cases w <;> cases h <;>
     simp [ObservesShape, TWE.Model.evalTree, shapeFollow, follow, FileTree.Focus.shape]
 
-theorem observesShape_abst_iff [Ord Γ] (m : WordModel Γ V) (w : List Γ) (h : TWE.Shape) :
+theorem observesShape_abst_iff [Ord Γ] (m : FlatModel Γ V) (w : List Γ) (h : TWE.Shape) :
     ObservesShape m .abst w h ↔ h = .absent ∧ w = [] := by
   cases w <;> cases h <;>
     simp [ObservesShape, TWE.Model.evalTree, shapeFollow, follow, FileTree.Focus.shape]
 
-theorem observesShape_emptyDirc_iff [Ord Γ] (m : WordModel Γ V) (w : List Γ) (h : TWE.Shape) :
+theorem observesShape_emptyDirc_iff [Ord Γ] (m : FlatModel Γ V) (w : List Γ) (h : TWE.Shape) :
     ObservesShape m .emptyDirc w h ↔ (h = .dirc ∧ w = []) ∨ (h = .absent ∧ ∃ a, w = [a]) := by
   rcases w with _ | ⟨a, _ | ⟨b, w⟩⟩ <;> cases h <;>
     simp [ObservesShape, TWE.Model.evalTree, shapeFollow, follow, FileTree.Focus.shape]
 
-theorem not_exists_observesShape_var_iff [Ord Γ] (m : WordModel Γ V) (x : V.Tree) (query : List Γ) :
+theorem not_exists_observesShape_var_iff [Ord Γ] (m : FlatModel Γ V) (x : V.Tree) (query : List Γ) :
     (¬∃ h, ObservesShape m (.var x) query h) ↔
       ∃ pre a suffix, query = pre ++ a :: suffix ∧
         (ObservesShape m (.var x) pre .file ∨ ObservesShape m (.var x) pre .absent) := by
   have hobserves : ∀ w h, ObservesShape m (.var x) w h ↔
       ∃ f, follow (m.θ x).1 w = some f ∧ f.shape = h := fun w h ↦ by
-    simp [ObservesShape, shapeFollow, TWE.Model.evalTree, WordModel.toTWE]
+    simp [ObservesShape, shapeFollow, TWE.Model.evalTree, FlatModel.toTWE]
   simp only [hobserves, ← exists_or, ← and_or_left]
   rw [show (¬∃ h f, follow (m.θ x).1 query = some f ∧ f.shape = h) ↔
       follow (m.θ x).1 query = none by
@@ -183,7 +183,7 @@ theorem rewriteShapeAtom_satPreserving [Ord Γ] [Std.TransOrd Γ] [Std.LawfulEqO
                 exact ⟨_, (evalWord_congr hm hℓ).trans hsat⟩
               · rintro ⟨a, ha⟩
                 have hm : m ≡[U] m.setName (Fresh.fresh U.name) a :=
-                  WordModel.congr_setName (Fresh.fresh_notMem _)
+                  FlatModel.congr_setName (Fresh.fresh_notMem _)
                 refine ⟨_, hm, ?_⟩
                 simpa [Atom.sat, ← evalWord_congr hm hℓ] using ha
       | select T l =>
@@ -206,7 +206,7 @@ theorem rewriteShapeAtom_satPreserving [Ord Γ] [Std.TransOrd Γ] [Std.LawfulEqO
           let J : V.Path := Fresh.fresh U.path
           let K : V.Path := Fresh.fresh (insert J U.path)
           have hJK : J ≠ K := Fresh.ne_fresh_of_mem (Finset.mem_insert_self _ _)
-          have hrun (m' : WordModel Γ V) :
+          have hrun (m' : FlatModel Γ V) :
               Guess.sat m' ((rewriteShapeAtom (.undefined (.var t) ℓ)).run U).1 ↔
                 m'.toWE.evalWord ℓ = m'.σPath J ++ [m'.σName A] ++ m'.σPath K ∧
                   (ObservesShape m' (.var t) (m'.σPath J) .file ∨
@@ -225,9 +225,9 @@ theorem rewriteShapeAtom_satPreserving [Ord Γ] [Std.TransOrd Γ] [Std.LawfulEqO
           · rintro ⟨pre, a, suffix, hword, hJ⟩
             let m' := ((m.setName A a).setPath J pre).setPath K suffix
             have hm : m ≡[U] m' :=
-              ((WordModel.congr_setName (Fresh.fresh_notMem _)).trans
-                (WordModel.congr_setPath (Fresh.fresh_notMem _))).trans
-                (WordModel.congr_setPath (Fresh.fresh_notMem_of_subset (Finset.subset_insert _ _)))
+              ((FlatModel.congr_setName (Fresh.fresh_notMem _)).trans
+                (FlatModel.congr_setPath (Fresh.fresh_notMem _))).trans
+                (FlatModel.congr_setPath (Fresh.fresh_notMem_of_subset (Finset.subset_insert _ _)))
             have hσJ : m'.σPath J = pre := by simp [m', hJK]
             refine ⟨m', hm, ?_, ?_⟩
             · rw [← evalWord_congr hm hℓ, hword, hσJ]
@@ -242,7 +242,7 @@ theorem rewriteShapeAtom_satPreserving [Ord Γ] [Std.TransOrd Γ] [Std.LawfulEqO
           let B : V.Name := Fresh.fresh (insert A U.name)
           let K : V.Path := Fresh.fresh U.path
           have hAB : A ≠ B := Fresh.ne_fresh_of_mem (Finset.mem_insert_self _ _)
-          have hrun (m' : WordModel Γ V) :
+          have hrun (m' : FlatModel Γ V) :
               Guess.sat m' ((rewriteShapeAtom (.undefined .emptyDirc ℓ)).run U).1 ↔
                 m'.toWE.evalWord ℓ = [m'.σName A] ++ [m'.σName B] ++ m'.σPath K := by
             simp only [rewriteShapeAtom, FreshM.run_bind, run_freshName, run_freshPath,
@@ -259,10 +259,10 @@ theorem rewriteShapeAtom_satPreserving [Ord Γ] [Std.TransOrd Γ] [Std.LawfulEqO
             · simp [hw] at hnot
             · let m' := ((m.setName A a).setName B b).setPath K w
               have hm : m ≡[U] m' :=
-                ((WordModel.congr_setName (Fresh.fresh_notMem _)).trans
-                  (WordModel.congr_setName
+                ((FlatModel.congr_setName (Fresh.fresh_notMem _)).trans
+                  (FlatModel.congr_setName
                     (Fresh.fresh_notMem_of_subset (Finset.subset_insert _ _)))).trans
-                  (WordModel.congr_setPath (Fresh.fresh_notMem _))
+                  (FlatModel.congr_setPath (Fresh.fresh_notMem _))
               refine ⟨m', hm, ?_⟩
               rw [← evalWord_congr hm hℓ, hw]
               simp [m', hAB]

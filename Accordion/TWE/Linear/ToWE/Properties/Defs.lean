@@ -38,12 +38,12 @@ end FileTree
 
 namespace TWE
 
-open Linear.ToWE (WordModel)
+open Linear.ToWE (FlatModel)
 
 variable {Γ : Type} {V : TWE.Vars}
 
 /-- A component variable whose value is not a name gets the name `a`. -/
-def Model.toWordModel [Ord Γ] (m : TWE.Model Γ V) (hwf : m.WF) (a : Γ) : WordModel Γ V where
+def Model.toFlatModel [Ord Γ] (m : TWE.Model Γ V) (hwf : m.WF) (a : Γ) : FlatModel Γ V where
   σName := m.σName
   σComp x := match m.σComp x with
     | .name b => b
@@ -60,28 +60,28 @@ namespace ToWE
 open FileTree.Focus (follow shapeFollow entriesFollow)
 open scoped Accordion.Formula WE Accordion.Guess BigConnectives
 
-namespace WordModel
+namespace FlatModel
 
 variable [Ord Γ]
 
-def setName [DecidableEq V.Name] (m : WordModel Γ V) (x : V.Name) (a : Γ) : WordModel Γ V :=
+def setName [DecidableEq V.Name] (m : FlatModel Γ V) (x : V.Name) (a : Γ) : FlatModel Γ V :=
   { m with σName := fun y ↦ if y = x then a else m.σName y }
 
-def setComp [DecidableEq V.Comp] (m : WordModel Γ V) (x : V.Comp) (a : Γ) : WordModel Γ V :=
+def setComp [DecidableEq V.Comp] (m : FlatModel Γ V) (x : V.Comp) (a : Γ) : FlatModel Γ V :=
   { m with σComp := fun y ↦ if y = x then a else m.σComp y }
 
-def setPath [DecidableEq V.Path] (m : WordModel Γ V) (x : V.Path) (w : WE.GroundWord Γ) :
-    WordModel Γ V :=
+def setPath [DecidableEq V.Path] (m : FlatModel Γ V) (x : V.Path) (w : WE.GroundWord Γ) :
+    FlatModel Γ V :=
   { m with σPath := fun y ↦ if y = x then w else m.σPath y }
 
-def setLoc [DecidableEq V.Loc] (m : WordModel Γ V) (l : V.Loc) (w : WE.GroundWord Γ) :
-    WordModel Γ V :=
+def setLoc [DecidableEq V.Loc] (m : FlatModel Γ V) (l : V.Loc) (w : WE.GroundWord Γ) :
+    FlatModel Γ V :=
   { m with σLoc := fun y ↦ if y = l then w else m.σLoc y }
 
-def setSet [DecidableEq V.Set] (m : WordModel Γ V) (x : V.Set) (s : Finset Γ) : WordModel Γ V :=
+def setSet [DecidableEq V.Set] (m : FlatModel Γ V) (x : V.Set) (s : Finset Γ) : FlatModel Γ V :=
   { m with σSet := fun y ↦ if y = x then s else m.σSet y }
 
-def EqOn (m m' : WordModel Γ V) (U : TWE.Free V) : Prop :=
+def EqOn (m m' : FlatModel Γ V) (U : TWE.Free V) : Prop :=
   Set.EqOn m.σName m'.σName ↑U.name ∧
     Set.EqOn m.σComp m'.σComp ↑U.comp ∧
     Set.EqOn m.σPath m'.σPath ↑U.path ∧
@@ -89,9 +89,9 @@ def EqOn (m m' : WordModel Γ V) (U : TWE.Free V) : Prop :=
     Set.EqOn m.σSet m'.σSet ↑U.set ∧
     Set.EqOn m.θ m'.θ ↑U.tree
 
-scoped notation:50 m:51 " ≡[" U "] " m':51 => WordModel.EqOn m m' U
+scoped notation:50 m:51 " ≡[" U "] " m':51 => FlatModel.EqOn m m' U
 
-def evalPath (m : WordModel Γ V) : TWE.Path Γ V → WE.GroundWord Γ
+def evalPath (m : FlatModel Γ V) : TWE.Path Γ V → WE.GroundWord Γ
   | .nil => []
   | .init (.name (.name a)) => [a]
   | .init (.name (.var x)) => [m.σName x]
@@ -102,17 +102,17 @@ def evalPath (m : WordModel Γ V) : TWE.Path Γ V → WE.GroundWord Γ
   | .var x => m.σPath x
   | .norm p => evalPath m p
 
-def withTrees (m : WordModel Γ V) (θ : V.Tree → { f : FileTree.Focus Γ // f.Canonical }) :
-    WordModel Γ V :=
+def withTrees (m : FlatModel Γ V) (θ : V.Tree → { f : FileTree.Focus Γ // f.Canonical }) :
+    FlatModel Γ V :=
   { m with θ := θ }
 
-def withSets (m : WordModel Γ V) (σSet : V.Set → Finset Γ) : WordModel Γ V :=
+def withSets (m : FlatModel Γ V) (σSet : V.Set → Finset Γ) : FlatModel Γ V :=
   { m with σSet := σSet }
 
-def entriesValue [DecidableEq Γ] (m : WordModel Γ V) (T : TWE.Tree V) : Option (Finset Γ) :=
+def entriesValue [DecidableEq Γ] (m : FlatModel Γ V) (T : TWE.Tree V) : Option (Finset Γ) :=
   m.toTWE.evalNameSet (.entries T)
 
-end WordModel
+end FlatModel
 
 end ToWE
 
@@ -123,12 +123,12 @@ end TWE
 namespace Guess
 
 open TWE.Linear.ToWE
-open scoped WordModel
+open scoped FlatModel
 
 variable {Γ : Type} {V : TWE.Vars} [Ord Γ] [DecidableEq Γ]
 
 /-- `D` holds after giving new values to the variables outside `U`. -/
-def satFresh (m : WordModel Γ V) (U : TWE.Free V) (D : Guess (Conj Γ V)) : Prop :=
+def satFresh (m : FlatModel Γ V) (U : TWE.Free V) (D : Guess (Conj Γ V)) : Prop :=
   ∃ m', m ≡[U] m' ∧ sat m' D
 
 end Guess
@@ -144,7 +144,7 @@ namespace ToWE
 open FileTree.Focus (follow shapeFollow entriesFollow)
 open scoped Accordion.Formula WE Accordion.Guess BigConnectives
 
-def sourceSkeleton [Ord Γ] (target : WE.Model Γ (Vars V)) : WordModel Γ V where
+def sourceSkeleton [Ord Γ] (target : WE.Model Γ (Vars V)) : FlatModel Γ V where
   σName x := target.σLetter (.inl x)
   σComp x := target.σLetter (.inr x)
   σPath x := target.σWord (.inl x)
@@ -157,18 +157,18 @@ def Leaf (f : FileTree.Focus Γ) : Prop :=
 
 section SatFresh
 
-open scoped WordModel
+open scoped FlatModel
 
 variable [Ord Γ] [DecidableEq Γ]
 
 def SatPreserving (U : TWE.Free V) (β : Conj Γ V) (D : Guess (Conj Γ V)) : Prop :=
-  ∀ m : WordModel Γ V, Guess.satFresh m U D ↔ Conj.sat m β
+  ∀ m : FlatModel Γ V, Guess.satFresh m U D ↔ Conj.sat m β
 
-def SatPreservingIn (M : WordModel Γ V → Prop) (U : TWE.Free V) (β : Conj Γ V)
+def SatPreservingIn (M : FlatModel Γ V → Prop) (U : TWE.Free V) (β : Conj Γ V)
     (D : Guess (Conj Γ V)) : Prop :=
   ∀ m, M m → (Guess.satFresh m U D ↔ Conj.sat m β)
 
-def Conj.Ensures (cond : Atom Γ V → WordModel Γ V → Prop) (β : Conj Γ V) : Prop :=
+def Conj.Ensures (cond : Atom Γ V → FlatModel Γ V → Prop) (β : Conj Γ V) : Prop :=
   ∀ m, (∀ α ∈ β, α.sat m ∨ ¬cond α m) → ∀ α ∈ β, cond α m
 
 end SatFresh
@@ -186,7 +186,7 @@ def Atom.tweSetRank : Atom Γ V → Nat
   | .tweSet _ => 1
   | _ => 0
 
-def EntriesTerm.Holds [Ord Γ] [DecidableEq Γ] (m : WordModel Γ V) (e : EntriesTerm V) : Prop :=
+def EntriesTerm.Holds [Ord Γ] [DecidableEq Γ] (m : FlatModel Γ V) (e : EntriesTerm V) : Prop :=
   m.entriesValue e.tree = some (m.σSet e.set)
 
 structure GroundTreeShapeAssertion (Γ X : Type) where
@@ -194,11 +194,11 @@ structure GroundTreeShapeAssertion (Γ X : Type) where
   path : List Γ
   shape : TWE.Shape
 
-def evalBaseShapeAssertions [Ord Γ] (m : WordModel Γ V) (atoms : List (BaseShapeAssertion Γ V)) :
+def evalBaseShapeAssertions [Ord Γ] (m : FlatModel Γ V) (atoms : List (BaseShapeAssertion Γ V)) :
     List (GroundTreeShapeAssertion Γ V.Tree) :=
   atoms.map fun atom ↦ ⟨atom.tree, m.toWE.evalWord atom.query, atom.shape⟩
 
-def BaseShapeAssertionsSat [Ord Γ] (m : WordModel Γ V) (atoms : List (BaseShapeAssertion Γ V)) :
+def BaseShapeAssertionsSat [Ord Γ] (m : FlatModel Γ V) (atoms : List (BaseShapeAssertion Γ V)) :
     Prop :=
   ∀ atom ∈ atoms, ObservesShape m (.var atom.tree) (m.toWE.evalWord atom.query) atom.shape
 
@@ -207,7 +207,7 @@ def BaseShapeAssertionsSat [Ord Γ] (m : WordModel Γ V) (atoms : List (BaseShap
 def DirectoryRelation (ℓ ℓ' : List Γ) (R : Finset Γ) (h : TWE.Shape) : Prop :=
   ∀ A K, ℓ' = ℓ ++ A :: K → (A ∈ R ↔ K ≠ [] ∨ h ≠ .absent)
 
-def EntriesCaseHolds [Ord Γ] (m : WordModel Γ V) (source : Conj Γ V) (hs : List TWE.Shape) :
+def EntriesCaseHolds [Ord Γ] (m : FlatModel Γ V) (source : Conj Γ V) (hs : List TWE.Shape) :
     Prop :=
   (∀ p ∈ source.baseEntries.zip hs,
     ObservesShape m (.var p.1.tree) (m.toWE.evalWord p.1.query) p.2 ∧
@@ -219,7 +219,7 @@ def EntriesCaseHolds [Ord Γ] (m : WordModel Γ V) (source : Conj Γ V) (hs : Li
       p.2.shape
 
 /-- The set that a sequence of names encodes: its values other than `c`, the value of `#`. -/
-def encodedSet [Ord Γ] [DecidableEq Γ] (m : WordModel Γ V) (c : Γ)
+def encodedSet [Ord Γ] [DecidableEq Γ] (m : FlatModel Γ V) (c : Γ)
     (names : List (TWE.Name Γ V)) : Finset Γ :=
   (names.map m.toTWE.evalName).toFinset.erase c
 

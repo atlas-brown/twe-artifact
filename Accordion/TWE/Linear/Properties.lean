@@ -78,7 +78,6 @@ theorem free_subset_of_mem_paths [TWE.Vars.Comparable V] {φ : TWE.Formula Γ V}
           rcases List.mem_append.1 h with h | h
           · exact Free.Subset.trans (Path.free_subset_of_mem_subterms h) Free.subset_union_left
           · exact Free.Subset.trans (Path.free_subset_of_mem_subterms h) Free.subset_union_right
-      | pathIsLin Q => exact Path.free_subset_of_mem_subterms h
       | treeWalk Q T ℓ =>
           exact Free.Subset.trans (Path.free_subset_of_mem_subterms h)
             (Free.Subset.trans Free.subset_union_right Free.subset_union_left)

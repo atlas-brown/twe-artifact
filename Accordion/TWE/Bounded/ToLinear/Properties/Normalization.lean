@@ -12,8 +12,8 @@ namespace Bounded
 
 namespace ToLinear
 
-open scoped Accordion.Formula Linear.ToWE.WordModel
-open Linear.ToWE (WordModel WordModel.evalPath)
+open scoped Accordion.Formula Linear.ToWE.FlatModel
+open Linear.ToWE (FlatModel FlatModel.evalPath)
 
 variable {Γ : Type} {V : TWE.Vars}
 
@@ -55,7 +55,7 @@ section Models
 
 variable [Ord Γ]
 
-theorem ReadsOn.mono {α : Sort _} {U U' : TWE.Free V} {g : WordModel Γ V → α}
+theorem ReadsOn.mono {α : Sort _} {U U' : TWE.Free V} {g : FlatModel Γ V → α}
     (h : ReadsOn U g) (le : U ⊆ U') : ReadsOn U' g :=
   fun M M' e ↦ h M M' (e.mono le)
 
@@ -75,19 +75,19 @@ theorem FreshState.Extends.trans {s s' s'' : FreshState Γ V} (h : FreshState.Ex
     obtain ⟨M₂, e₂, h₂⟩ := h'.complete (h.valid v) M₁ h₁
     exact ⟨M₂, e₁.trans (e₂.mono h.used_subset), h₂⟩
 
-theorem FreshState.Holds.of_subset {M : WordModel Γ V} {s s' : FreshState Γ V}
+theorem FreshState.Holds.of_subset {M : FlatModel Γ V} {s s' : FreshState Γ V}
     (h : FreshState.Holds M s')
     (sub : s.definitions ⊆ s'.definitions) : FreshState.Holds M s :=
   fun F hF ↦ h F (sub hF)
 
 theorem FreshState.Extends.exists_model {U : TWE.Free V} {s : FreshState Γ V}
     (h : FreshState.Extends ⟨U, []⟩ s)
-    (M : WordModel Γ V) : ∃ M', M ≡[U] M' ∧ FreshState.Holds M' s :=
+    (M : FlatModel Γ V) : ∃ M', M ≡[U] M' ∧ FreshState.Holds M' s :=
   h.complete (by simp [FreshState.Valid]) M (by simp [FreshState.Holds])
 
 theorem extends_define {s : FreshState Γ V} {U : TWE.Free V} {Fs : List (TWE.Formula Γ V)}
     (le : s.used ⊆ U) (reads : ∀ F ∈ Fs, ReadsOn U (·.toTWE ⊨ F))
-    (solve : ∀ M : WordModel Γ V, ∃ M', M ≡[s.used] M' ∧ ∀ F ∈ Fs, M'.toTWE ⊨ F) :
+    (solve : ∀ M : FlatModel Γ V, ∃ M', M ≡[s.used] M' ∧ ∀ F ∈ Fs, M'.toTWE ⊨ F) :
     FreshState.Extends s ⟨U, s.definitions ++ Fs⟩ where
   used_subset := le
   subset := List.subset_append_left _ _
@@ -144,7 +144,7 @@ end Equations
 
 section Sound
 
-variable [Ord Γ] [DecidableEq Γ] (M : WordModel Γ V)
+variable [Ord Γ] [DecidableEq Γ] (M : FlatModel Γ V)
 
 theorem sat_stepEquation {C : Step} {Y : V.Loc} {Z : V.Path} {A : V.Name}
     (h : M.toTWE ⊨ (stepEquation C Y Z A : TWE.Formula Γ V)) :
@@ -156,9 +156,9 @@ theorem sat_stepEquation {C : Step} {Y : V.Loc} {Z : V.Path} {A : V.Name}
       rcases h with ⟨hY, hZ⟩ | h
       · have hY := (satAtom_pathEq M rfl rfl).1 hY
         have hZ := (satAtom_pathEq M rfl rfl).1 hZ
-        simp_all [WordModel.evalPath, Step.apply]
+        simp_all [FlatModel.evalPath, Step.apply]
       · have h := (satAtom_pathEq M rfl rfl).1 h
-        simp_all [WordModel.evalPath, Step.apply]
+        simp_all [FlatModel.evalPath, Step.apply]
 
 variable [TWE.Vars.Comparable V] [TWE.Vars.Fresh V]
 
@@ -166,7 +166,7 @@ theorem normalize_go_sound (Y : V.Loc) (rest : List (Step × TWE.Path Γ V))
     (hrest : ∀ p ∈ rest, p.2.hasLinearConstants) (s : FreshState Γ V)
     (h : FreshState.Holds M ((normalize.go Y rest).run s).2) :
     let r := ((normalize.go Y rest).run s).1
-    let rw := rest.map fun p ↦ (p.1, WordModel.evalPath M p.2)
+    let rw := rest.map fun p ↦ (p.1, FlatModel.evalPath M p.2)
     r.prefixes.map M.σLoc = prefixWords (M.σLoc Y) rw ∧
       M.σLoc r.last = normalWord (M.σLoc Y) rw := by
   induction rest generalizing Y s with
@@ -180,7 +180,7 @@ theorem normalize_go_sound (Y : V.Loc) (rest : List (Step × TWE.Path Γ V))
         fun F hF ↦ h F (definitions_subset_normalize_go _ _ _ (List.mem_append_right _ hF))
       have hZ := sat_stepEquation M (hs _ List.mem_cons_self)
       have hY' : M.σLoc (Fresh.fresh s.used.loc) =
-          M.σPath (Fresh.fresh s.used.path) ++ WordModel.evalPath M B :=
+          M.σPath (Fresh.fresh s.used.path) ++ FlatModel.evalPath M B :=
         (satAtom_pathEq M rfl (by simp [hB])).1 (hs _ (List.mem_cons_of_mem _ List.mem_cons_self))
       obtain ⟨ih₁, ih₂⟩ := ih _ (fun p hp ↦ hrest p (List.mem_cons_of_mem _ hp)) _ h
       simp only [List.map_cons, ih₁, ih₂]
@@ -189,10 +189,10 @@ theorem normalize_go_sound (Y : V.Loc) (rest : List (Step × TWE.Path Γ V))
 theorem normalize_sound (d : Decomposition Γ V) (hd : d.HasLinearConstants) (s : FreshState Γ V)
     (h : FreshState.Holds M ((normalize d).run s).2) :
     let r := ((normalize d).run s).1
-    r.prefixes.map M.σLoc = prefixWords (WordModel.evalPath M d.first) (d.restWords M) ∧
-      M.σLoc r.last = normalWord (WordModel.evalPath M d.first) (d.restWords M) := by
+    r.prefixes.map M.σLoc = prefixWords (FlatModel.evalPath M d.first) (d.restWords M) ∧
+      M.σLoc r.last = normalWord (FlatModel.evalPath M d.first) (d.restWords M) := by
   rw [run_normalize] at h ⊢
-  have hY : M.σLoc (Fresh.fresh s.used.loc) = WordModel.evalPath M d.first :=
+  have hY : M.σLoc (Fresh.fresh s.used.loc) = FlatModel.evalPath M d.first :=
     (satAtom_pathEq M rfl hd.1).1
       (h _ (definitions_subset_normalize_go _ _ _
         (List.mem_append_right _ (List.mem_singleton_self _))))
@@ -207,7 +207,7 @@ variable [Ord Γ] [DecidableEq Γ] [TWE.Vars.Comparable V] [TWE.Vars.Fresh V]
 theorem extends_normalize_go (Y : V.Loc) (rest : List (Step × TWE.Path Γ V))
     (hlin : ∀ p ∈ rest, p.2.hasLinearConstants) (s : FreshState Γ V)
     (hY : ReadsOn (Γ := Γ) s.used (·.σLoc Y))
-    (hrest : ReadsOn s.used fun M ↦ rest.map fun p ↦ (p.1, WordModel.evalPath M p.2)) :
+    (hrest : ReadsOn s.used fun M ↦ rest.map fun p ↦ (p.1, FlatModel.evalPath M p.2)) :
     let r := (normalize.go Y rest).run s
     FreshState.Extends s r.2 ∧ ReadsOn (Γ := Γ) r.2.used (·.σLoc r.1.last) := by
   induction rest generalizing Y s with
@@ -217,9 +217,9 @@ theorem extends_normalize_go (Y : V.Loc) (rest : List (Step × TWE.Path Γ V))
       have hlinB : B.hasLinearConstants := hlin _ List.mem_cons_self
       rw [run_normalize_go_cons]
       dsimp only
-      have hB : ReadsOn s.used (WordModel.evalPath · B) :=
+      have hB : ReadsOn s.used (FlatModel.evalPath · B) :=
         fun M M' e ↦ congrArg Prod.snd (List.cons.inj (hrest M M' e)).1
-      have hrest' : ReadsOn s.used fun M ↦ rest.map fun p ↦ (p.1, WordModel.evalPath M p.2) :=
+      have hrest' : ReadsOn s.used fun M ↦ rest.map fun p ↦ (p.1, FlatModel.evalPath M p.2) :=
         fun M M' e ↦ (List.cons.inj (hrest M M' e)).2
       have le : s.used ⊆ ⟨insert (Fresh.fresh s.used.name) s.used.name, s.used.comp,
           insert (Fresh.fresh s.used.path) s.used.path,
@@ -242,20 +242,20 @@ theorem extends_normalize_go (Y : V.Loc) (rest : List (Step × TWE.Path Γ V))
           e.2.2.2.1 (Finset.mem_coe.2 (Finset.mem_insert_self _ _))
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hF
         rcases hF with rfl | rfl <;> cases C <;>
-          simp [stepEquation, WordModel.evalPath, hY, hB, hZ, hA, hY', hlinB,
+          simp [stepEquation, FlatModel.evalPath, hY, hB, hZ, hA, hY', hlinB,
             Path.hasLinearConstants.eq_def]
       · intro M
         let y := M.σLoc Y
-        let b := WordModel.evalPath M B
+        let b := FlatModel.evalPath M B
         let M' := ((M.setName (Fresh.fresh s.used.name)
             (y.getLast?.getD (M.σName (Fresh.fresh s.used.name)))).setPath
           (Fresh.fresh s.used.path) (C.apply y)).setLoc (Fresh.fresh s.used.loc) (C.apply y ++ b)
         have e : M ≡[s.used] M' :=
-          ((WordModel.congr_setName (Fresh.fresh_notMem _)).trans
-            (WordModel.congr_setPath (Fresh.fresh_notMem _))).trans
-            (WordModel.congr_setLoc (Fresh.fresh_notMem _))
+          ((FlatModel.congr_setName (Fresh.fresh_notMem _)).trans
+            (FlatModel.congr_setPath (Fresh.fresh_notMem _))).trans
+            (FlatModel.congr_setLoc (Fresh.fresh_notMem _))
         have hY : M'.σLoc Y = y := (hY M M' e).symm
-        have hB : WordModel.evalPath M' B = b := (hB M M' e).symm
+        have hB : FlatModel.evalPath M' B = b := (hB M M' e).symm
         have hZ : M'.σPath (Fresh.fresh s.used.path) = C.apply y := ite_eq_left rfl
         have hA : M'.σName (Fresh.fresh s.used.name) =
             y.getLast?.getD (M.σName (Fresh.fresh s.used.name)) := ite_eq_left rfl
@@ -263,7 +263,7 @@ theorem extends_normalize_go (Y : V.Loc) (rest : List (Step × TWE.Path Γ V))
         refine ⟨M', e, ?_⟩
         simp only [List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq]
         cases C <;>
-          simp [stepEquation, WordModel.evalPath, hY, hB, hZ, hA, hY', Step.apply, hlinB,
+          simp [stepEquation, FlatModel.evalPath, hY, hB, hZ, hA, hY', Step.apply, hlinB,
             Path.hasLinearConstants.eq_def]
         rcases List.eq_nil_or_concat y with h | ⟨l, a, h⟩ <;> simp [h]
 
@@ -284,13 +284,13 @@ theorem extends_normalize (d : Decomposition Γ V) (hlin : d.HasLinearConstants)
     subst hF
     have hY : M.σLoc (Fresh.fresh s.used.loc) = M'.σLoc (Fresh.fresh s.used.loc) :=
       e.2.2.2.1 (Finset.mem_coe.2 (Finset.mem_insert_self _ _))
-    simp [WordModel.evalPath, hY, (words M M' (e.mono le)).1, hlin.1,
+    simp [FlatModel.evalPath, hY, (words M M' (e.mono le)).1, hlin.1,
       Path.hasLinearConstants.eq_def]
   · intro M
-    have e : M ≡[s.used] M.setLoc (Fresh.fresh s.used.loc) (WordModel.evalPath M d.first) :=
-      WordModel.congr_setLoc (Fresh.fresh_notMem _)
+    have e : M ≡[s.used] M.setLoc (Fresh.fresh s.used.loc) (FlatModel.evalPath M d.first) :=
+      FlatModel.congr_setLoc (Fresh.fresh_notMem _)
     refine ⟨_, e, ?_⟩
-    simp [WordModel.evalPath, ← (words M _ e).1, hlin.1, Path.hasLinearConstants.eq_def]
+    simp [FlatModel.evalPath, ← (words M _ e).1, hlin.1, Path.hasLinearConstants.eq_def]
 
 end Complete
 

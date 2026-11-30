@@ -40,11 +40,11 @@ def atoms {A : Type} : Formula A → List A
   | φ ⋎ ψ => atoms φ ++ atoms ψ
   | ∼φ => atoms φ
 
-def bigConj : List (Formula A) → Formula A
+def bigConj {A : Type} : List (Formula A) → Formula A
   | [] => ⊤
   | φ :: Φ => φ ⋏ bigConj Φ
 
-def bigDisj : List (Formula A) → Formula A
+def bigDisj {A : Type} : List (Formula A) → Formula A
   | [] => ⊥
   | φ :: Φ => φ ⋎ bigDisj Φ
 

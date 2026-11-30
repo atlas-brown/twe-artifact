@@ -10,7 +10,7 @@ namespace Accordion
 
 namespace TWE
 
-open Linear.ToWE (WordModel WordModel.evalPath)
+open Linear.ToWE (FlatModel FlatModel.evalPath)
 open scoped Linear.ToWE.BigConnectives
 
 variable {Γ : Type} {V : TWE.Vars}
@@ -100,12 +100,12 @@ theorem hasLinearConstants_of_linear [Ord Γ] (m : TWE.Model Γ V) {p : TWE.Path
   | norm p ih => exact ih fun r hr ↦ h r (by simp [TWE.Path.subterms, hr])
   | _ => rfl
 
-theorem evalWord_toWord [Ord Γ] (m : WordModel Γ V) (p : TWE.Path Γ V) :
-    m.toWE.evalWord (TWE.Path.toWord p) = WordModel.evalPath m p := by
+theorem evalWord_toWord [Ord Γ] (m : FlatModel Γ V) (p : TWE.Path Γ V) :
+    m.toWE.evalWord (TWE.Path.toWord p) = FlatModel.evalPath m p := by
   induction p with
   | init b => rcases b with _ | _ | _ | (_ | _) | _ <;> rfl
-  | join p q ihp ihq => simp [TWE.Path.toWord, WordModel.evalPath, ihp, ihq]
-  | norm p ih => simpa [TWE.Path.toWord, WordModel.evalPath] using ih
+  | join p q ihp ihq => simp [TWE.Path.toWord, FlatModel.evalPath, ihp, ihq]
+  | norm p ih => simpa [TWE.Path.toWord, FlatModel.evalPath] using ih
   | _ => rfl
 
 end Path
@@ -135,7 +135,7 @@ namespace Formula
     TWE.Formula.hasLinearConstants (Accordion.Formula.atom a : TWE.Formula Γ V) =
       match a with
       | .pathEq P Q => P.hasLinearConstants && Q.hasLinearConstants
-      | .pathIsLin P | .treeWalk P _ _ => P.hasLinearConstants
+      | .treeWalk P _ _ => P.hasLinearConstants
       | .treeShape _ _ | .setEq _ _ | .setMem _ _ => true := by
   cases a <;> simp [TWE.Formula.hasLinearConstants, TWE.Formula.paths]
 
@@ -346,7 +346,7 @@ namespace Linear
 
 namespace ToWE
 
-open scoped Accordion.Guess WordModel BigConnectives
+open scoped Accordion.Guess FlatModel BigConnectives
 open WE (GroundWord)
 open FileTree.Focus (follow shapeFollow entriesFollow follow_append follow_plug_word_append
   map_snd_resolve_descend)
@@ -422,37 +422,37 @@ theorem toWE_sourceSkeleton [Ord Γ] (target : WE.Model Γ (ToWE.Vars V)) :
     (sourceSkeleton target).toWE = target := by
   apply congrArg₂ WE.Model.mk <;> funext x <;> rcases x with _ | _ <;> rfl
 
-theorem evalPath_toTWE [Ord Γ] (m : WordModel Γ V) {p : TWE.Path Γ V}
+theorem evalPath_toTWE [Ord Γ] (m : FlatModel Γ V) {p : TWE.Path Γ V}
     (hp : p.hasLinearConstants) :
-    m.toTWE.evalPath p = Path.descend (WordModel.evalPath m p) := by
+    m.toTWE.evalPath p = Path.descend (FlatModel.evalPath m p) := by
   induction p with
   | init b =>
       rcases b with _ | _ | _ | (_ | _) | _ <;>
         first | rfl | simp [TWE.Path.hasLinearConstants] at hp
   | join p q ihp ihq =>
       simp only [TWE.Path.hasLinearConstants, Bool.and_eq_true] at hp
-      simp only [TWE.Model.evalPath, WordModel.evalPath, ihp hp.1, ihq hp.2]
+      simp only [TWE.Model.evalPath, FlatModel.evalPath, ihp hp.1, ihq hp.2]
       exact (Path.descend_append _ _).symm
   | norm p ih =>
-      simp only [TWE.Model.evalPath, WordModel.evalPath, ih hp]
+      simp only [TWE.Model.evalPath, FlatModel.evalPath, ih hp]
       exact Path.norm_descend _
   | _ => rfl
 
-theorem sat_toTWE_pathEq_iff [Ord Γ] [DecidableEq Γ] (m : WordModel Γ V) {p q : TWE.Path Γ V}
+theorem sat_toTWE_pathEq_iff [Ord Γ] [DecidableEq Γ] (m : FlatModel Γ V) {p q : TWE.Path Γ V}
     (hp : p.hasLinearConstants) (hq : q.hasLinearConstants) :
     m.toTWE ⊨ (p ≐ q : TWE.Formula Γ V) ↔ m.evalPath p = m.evalPath q := by
   change m.toTWE.evalPath p = m.toTWE.evalPath q ↔ _
   rw [evalPath_toTWE m hp, evalPath_toTWE m hq, Path.descend_injective.eq_iff]
 
 open scoped WE in
-theorem sat_toWE_toWord_eq_iff [Ord Γ] [DecidableEq Γ] (m : WordModel Γ V) {p q : TWE.Path Γ V}
+theorem sat_toWE_toWord_eq_iff [Ord Γ] [DecidableEq Γ] (m : FlatModel Γ V) {p q : TWE.Path Γ V}
     (hp : p.hasLinearConstants) (hq : q.hasLinearConstants) :
     m.toWE ⊨ (p.toWord ≐ q.toWord : WordFormula Γ V) ↔ m.toTWE ⊨ (p ≐ q : TWE.Formula Γ V) := by
   change m.toWE.evalWord p.toWord = m.toWE.evalWord q.toWord ↔ _
   rw [Path.evalWord_toWord, Path.evalWord_toWord]
   exact (sat_toTWE_pathEq_iff m hp hq).symm
 
-theorem sat_toWE_toWord_ne_iff [Ord Γ] [DecidableEq Γ] (m : WordModel Γ V) {p q : TWE.Path Γ V}
+theorem sat_toWE_toWord_ne_iff [Ord Γ] [DecidableEq Γ] (m : FlatModel Γ V) {p q : TWE.Path Γ V}
     (hp : p.hasLinearConstants) (hq : q.hasLinearConstants) :
     m.toWE ⊨ (p.toWord ≠̇ q.toWord : WordFormula Γ V) ↔ ¬m.toTWE ⊨ (p ≐ q : TWE.Formula Γ V) :=
   not_congr (sat_toWE_toWord_eq_iff m hp hq)
@@ -485,7 +485,7 @@ theorem sat_pathIncomparableFormula_iff (M : WE.Model Γ (ToWE.Vars V)) (P Q : W
     M ⊨ ((P ∥ Q).run U).1 ↔
       M ⊨ ((P ⋠ Q).run U).1 ∧ M ⊨ ((Q ⋠ P).run ((P ⋠ Q).run U).2).1 := Iff.rfl
 
-variable [Ord Γ] (m : WordModel Γ V) {U W : TWE.Free V} {p q : Word Γ V}
+variable [Ord Γ] (m : FlatModel Γ V) {U W : TWE.Free V} {p q : Word Γ V}
 
 theorem exists_sat_notPrefixFormula_iff (hUW : U ⊆ W) (hp : Word.free p ⊆ U)
     (hq : Word.free q ⊆ U) :
@@ -522,9 +522,9 @@ theorem exists_sat_notPrefixFormula_iff (hUW : U ⊆ W) (hp : Word.free p ⊆ U)
     · exact ⟨a, b, i, r, r', .inr ⟨⟨by simpa using hp', by simpa using hq'⟩, by simpa using hab⟩⟩
   let m' := ((((m.setName A a).setName B b).setPath K r).setPath J i).setPath K' r'
   have hm : m ≡[U] m' :=
-    ((((WordModel.congr_setName hA).trans (WordModel.congr_setName hB)).trans
-      (WordModel.congr_setPath hK)).trans (WordModel.congr_setPath hJ)).trans
-      (WordModel.congr_setPath hK')
+    ((((FlatModel.congr_setName hA).trans (FlatModel.congr_setName hB)).trans
+      (FlatModel.congr_setPath hK)).trans (FlatModel.congr_setPath hJ)).trans
+      (FlatModel.congr_setPath hK')
   refine ⟨m', hm, ?_⟩
   change
     (m'.toWE.evalWord p = m'.toWE.evalWord q ++ [m'.σName A] ++ m'.σPath K) ∨
@@ -574,7 +574,7 @@ theorem exists_sat_pathIncomparableFormula_iff (hUW : U ⊆ W) (hp : Word.free p
 
 end PrefixMacros
 
-theorem evalTree_canonical [Ord Γ] [Std.TransOrd Γ] (m : WordModel Γ V) {T : TWE.Tree V}
+theorem evalTree_canonical [Ord Γ] [Std.TransOrd Γ] (m : FlatModel Γ V) {T : TWE.Tree V}
     {f : FileTree.Focus Γ} (h : m.toTWE.evalTree T = some f) : f.Canonical := by
   induction T generalizing f with
   | var x => cases h; exact (m.θ x).2
@@ -598,13 +598,13 @@ theorem evalTree_canonical [Ord Γ] [Std.TransOrd Γ] (m : WordModel Γ V) {T : 
           hfill
       · exact absurd h (TWE.Model.evalTree_update_ne_abst m.toTWE T T' l)
 
-theorem sat_treeShape_iff [Ord Γ] [DecidableEq Γ] (m : WordModel Γ V) (T : TWE.Tree V)
+theorem sat_treeShape_iff [Ord Γ] [DecidableEq Γ] (m : FlatModel Γ V) (T : TWE.Tree V)
     (h : TWE.Shape) :
     m.toTWE ⊨ (T ∶ h : TWE.Formula Γ V) ↔ ∃ f, m.toTWE.evalTree T = some f ∧ f.shape = h := by
   change (match m.toTWE.evalTree T with | some f => f.shape = h | none => False) ↔ _
   cases m.toTWE.evalTree T <;> simp
 
-theorem sat_treeShape_or_iff_exists_evalTree [Ord Γ] [DecidableEq Γ] (m : WordModel Γ V)
+theorem sat_treeShape_or_iff_exists_evalTree [Ord Γ] [DecidableEq Γ] (m : FlatModel Γ V)
     (τ : TWE.Tree V) :
     (m.toTWE ⊨ (τ ∶ .absent : TWE.Formula Γ V) ∨ m.toTWE ⊨ (τ ∶ .file : TWE.Formula Γ V) ∨
         m.toTWE ⊨ (τ ∶ .dirc : TWE.Formula Γ V)) ↔
@@ -614,21 +614,21 @@ theorem sat_treeShape_or_iff_exists_evalTree [Ord Γ] [DecidableEq Γ] (m : Word
   | none => simp
   | some f => cases h : f.shape <;> simp [h]
 
-theorem observesShape_iff [Ord Γ] (m : WordModel Γ V) (T : TWE.Tree V) (query : List Γ)
+theorem observesShape_iff [Ord Γ] (m : FlatModel Γ V) (T : TWE.Tree V) (query : List Γ)
     (h : TWE.Shape) :
     ObservesShape m T query h ↔ (m.toTWE.evalTree T).bind (shapeFollow · query) = some h := by
   simp [ObservesShape, Option.bind_eq_some_iff]
 
-theorem observesShape_nil_iff [Ord Γ] (m : WordModel Γ V) (T : TWE.Tree V) (h : TWE.Shape) :
+theorem observesShape_nil_iff [Ord Γ] (m : FlatModel Γ V) (T : TWE.Tree V) (h : TWE.Shape) :
     ObservesShape m T ([] : List Γ) h ↔ ∃ f, m.toTWE.evalTree T = some f ∧ f.shape = h := by
   simp [ObservesShape, shapeFollow, follow]
 
-theorem observesShape_nil_iff_sat [Ord Γ] [DecidableEq Γ] (m : WordModel Γ V) (T : TWE.Tree V)
+theorem observesShape_nil_iff_sat [Ord Γ] [DecidableEq Γ] (m : FlatModel Γ V) (T : TWE.Tree V)
     (h : TWE.Shape) :
     ObservesShape m T ([] : List Γ) h ↔ m.toTWE ⊨ (T ∶ h : TWE.Formula Γ V) :=
   (observesShape_nil_iff m T h).trans (sat_treeShape_iff m T h).symm
 
-theorem not_exists_observesShape_nil_or_absent_iff [Ord Γ] [DecidableEq Γ] (m : WordModel Γ V)
+theorem not_exists_observesShape_nil_or_absent_iff [Ord Γ] [DecidableEq Γ] (m : FlatModel Γ V)
     (T : TWE.Tree V) :
     (¬∃ h, ObservesShape m T ([] : List Γ) h) ∨ ObservesShape m T ([] : List Γ) .absent ↔
       ¬(m.toTWE ⊨ (T ∶ .file : TWE.Formula Γ V) ∨ m.toTWE ⊨ (T ∶ .dirc : TWE.Formula Γ V)) := by
@@ -637,7 +637,7 @@ theorem not_exists_observesShape_nil_or_absent_iff [Ord Γ] [DecidableEq Γ] (m 
   | none => simp
   | some f => cases h : f.shape <;> simp [h]
 
-theorem exists_observesShape_iff [Ord Γ] (m : WordModel Γ V) (T : TWE.Tree V)
+theorem exists_observesShape_iff [Ord Γ] (m : FlatModel Γ V) (T : TWE.Tree V)
     (query : List Γ) :
     (∃ h, ObservesShape m T query h) ↔
       ObservesShape m T query .absent ∨ ObservesShape m T query .file ∨
@@ -646,7 +646,7 @@ theorem exists_observesShape_iff [Ord Γ] (m : WordModel Γ V) (T : TWE.Tree V)
   · rintro ⟨_ | _ | _, h⟩ <;> simp [h]
   · rintro (h | h | h) <;> exact ⟨_, h⟩
 
-theorem not_observesShape_iff [Ord Γ] (m : WordModel Γ V) (T : TWE.Tree V) (query : List Γ)
+theorem not_observesShape_iff [Ord Γ] (m : FlatModel Γ V) (T : TWE.Tree V) (query : List Γ)
     (h : TWE.Shape) :
     ¬ObservesShape m T query h ↔
       (¬∃ h', ObservesShape m T query h') ∨
@@ -656,19 +656,19 @@ theorem not_observesShape_iff [Ord Γ] (m : WordModel Γ V) (T : TWE.Tree V) (qu
   | none => simp
   | some h' => cases h <;> cases h' <;> simp
 
-theorem entriesValue_eq_some_iff_observesEntries [Ord Γ] [DecidableEq Γ] (m : WordModel Γ V)
+theorem entriesValue_eq_some_iff_observesEntries [Ord Γ] [DecidableEq Γ] (m : FlatModel Γ V)
     (T : TWE.Tree V) (value : Finset Γ) :
-    WordModel.entriesValue m T = some value ↔ ObservesEntries m T List.nil value := by
-  simp only [WordModel.entriesValue, ObservesEntries, TWE.Model.evalNameSet, entriesFollow, follow]
+    FlatModel.entriesValue m T = some value ↔ ObservesEntries m T List.nil value := by
+  simp only [FlatModel.entriesValue, ObservesEntries, TWE.Model.evalNameSet, entriesFollow, follow]
   rcases m.toTWE.evalTree T with _ | (_ | _) | _ <;> simp [FileTree.Focus.entryNames, eq_comm]
 
-theorem exists_observesEntries [Ord Γ] [DecidableEq Γ] {m : WordModel Γ V} {T : TWE.Tree V}
+theorem exists_observesEntries [Ord Γ] [DecidableEq Γ] {m : FlatModel Γ V} {T : TWE.Tree V}
     {w : List Γ} (hw : ∃ h, ObservesShape m T w h) : ∃ N, ObservesEntries m T w N := by
   obtain ⟨h, f, hf, hshape⟩ := hw
   obtain ⟨g, hg, -⟩ := Option.map_eq_some_iff.1 hshape
   exact ⟨FileTree.Focus.entryNames g, f, hf, by simp [entriesFollow, hg]⟩
 
-theorem observesEntries_iff [Ord Γ] [DecidableEq Γ] [Std.LawfulEqOrd Γ] (m : WordModel Γ V)
+theorem observesEntries_iff [Ord Γ] [DecidableEq Γ] [Std.LawfulEqOrd Γ] (m : FlatModel Γ V)
     (T : TWE.Tree V) (w : List Γ) (N : Finset Γ) :
     ObservesEntries m T w N ↔ (∃ h, ObservesShape m T w h) ∧
       ∀ a, a ∈ N ↔ ObservesShape m T (w ++ [a]) .file ∨ ObservesShape m T (w ++ [a]) .dirc := by
@@ -688,7 +688,7 @@ theorem observesEntries_iff [Ord Γ] [DecidableEq Γ] [Std.LawfulEqOrd Γ] (m : 
   · simp [hfw, FileTree.Focus.entryNames, follow, FileTree.Focus.shape,
       Finset.eq_empty_iff_forall_notMem, eq_comm]
 
-theorem sat_treeShape_select_iff [Ord Γ] [DecidableEq Γ] (m : WordModel Γ V) (T : TWE.Tree V)
+theorem sat_treeShape_select_iff [Ord Γ] [DecidableEq Γ] (m : FlatModel Γ V) (T : TWE.Tree V)
     (l : V.Loc) (h : TWE.Shape) :
     m.toTWE ⊨ ((T[l]) ∶ h : TWE.Formula Γ V) ↔ ObservesShape m T (m.σLoc l) h := by
   simp only [sat_treeShape_iff, TWE.Model.evalTree_select_eq_some_iff, ObservesShape, shapeFollow,
@@ -723,7 +723,7 @@ theorem shapeFollow_fill_iff [Ord Γ] [Std.TransOrd Γ] [Std.LawfulEqOrd Γ]
       exacts [absurd (List.prefix_append _ _) hp, h]⟩
 
 theorem observesShape_update_iff [Ord Γ] [Std.TransOrd Γ] [Std.LawfulEqOrd Γ]
-    (m : WordModel Γ V) {T replacement : TWE.Tree V} {updateLoc : V.Loc}
+    (m : FlatModel Γ V) {T replacement : TWE.Tree V} {updateLoc : V.Loc}
     (hdefined : (m.toTWE.evalTree (.update T updateLoc replacement)).isSome)
     (query : List Γ) (h : TWE.Shape) :
     ObservesShape m (.update T updateLoc replacement) query h ↔
@@ -735,7 +735,7 @@ theorem observesShape_update_iff [Ord Γ] [Std.TransOrd Γ] [Std.LawfulEqOrd Γ]
   simp only [ObservesShape, hupdate, hbase, hreplacement, Option.some.injEq, exists_eq_left']
   exact shapeFollow_fill_iff (evalTree_canonical m hbase) hres hfill
 
-theorem exists_evalTree_update_iff [Ord Γ] (m : WordModel Γ V) (τ replacement : TWE.Tree V)
+theorem exists_evalTree_update_iff [Ord Γ] (m : FlatModel Γ V) (τ replacement : TWE.Tree V)
     (l : V.Loc) :
     (∃ updated, m.toTWE.evalTree (.update τ l replacement) = some (.tree updated)) ↔
       (m.σLoc l = [] ∧
@@ -748,7 +748,7 @@ theorem exists_evalTree_update_iff [Ord Γ] (m : WordModel Γ V) (τ replacement
   by_cases hw : m.σLoc l = []
   · have hroot (base : FileTree Γ) :
         FileTree.resolve (m.toTWE.σLoc l) base = some (.hole, .tree base) := by
-      simp [WordModel.toTWE, hw, Path.descend, FileTree.resolve,
+      simp [FlatModel.toTWE, hw, Path.descend, FileTree.resolve,
         FileTree.Zipper.zip, FileTree.Zipper.traverse, FileTree.Frames.ctx]
     simp only [hw, ne_eq, not_true_eq_false, false_and, or_false, true_and]
     constructor
@@ -788,7 +788,7 @@ theorem exists_evalTree_update_iff [Ord Γ] (m : WordModel Γ V) (τ replacement
 
 section LinearFragment
 
-theorem wf_toTWE_and_linearAt_toTWE [Ord Γ] (M : WordModel Γ V) {φ : TWE.Formula Γ V}
+theorem wf_toTWE_and_linearAt_toTWE [Ord Γ] (M : FlatModel Γ V) {φ : TWE.Formula Γ V}
     (hφ : φ.hasLinearConstants) : M.toTWE.WF ∧ M.toTWE.LinearAt φ := by
   refine ⟨⟨fun _ ↦ Path.linear_descend _, fun x ↦ (M.θ x).2⟩, fun p hp ↦ ?_⟩
   rw [evalPath_toTWE M (TWE.Formula.hasLinearConstants_of_mem_paths hφ hp)]
@@ -798,34 +798,34 @@ section LinearModelOf
 
 variable [Ord Γ] {m : TWE.Model Γ V} (hwf : m.WF) (a : Γ)
 
-theorem evalTree_toTWE_toWordModel (T : TWE.Tree V) :
-    (m.toWordModel hwf a).toTWE.evalTree T = m.evalTree T := by
-  have hloc : ∀ l, (m.toWordModel hwf a).toTWE.σLoc l = m.σLoc l := fun l ↦
+theorem evalTree_toTWE_toFlatModel (T : TWE.Tree V) :
+    (m.toFlatModel hwf a).toTWE.evalTree T = m.evalTree T := by
+  have hloc : ∀ l, (m.toFlatModel hwf a).toTWE.σLoc l = m.σLoc l := fun l ↦
     Path.descend_names_of_linear (hwf.1 l)
   induction T with
   | select T l ih => simp only [TWE.Model.evalTree, ih, hloc]
   | update T l T' ih ih' => simp only [TWE.Model.evalTree, ih, ih', hloc]
   | _ => rfl
 
-theorem evalNameSet_toTWE_toWordModel [DecidableEq Γ] (S : TWE.Set Γ V) :
-    (m.toWordModel hwf a).toTWE.evalNameSet S = m.evalNameSet S := by
+theorem evalNameSet_toTWE_toFlatModel [DecidableEq Γ] (S : TWE.Set Γ V) :
+    (m.toFlatModel hwf a).toTWE.evalNameSet S = m.evalNameSet S := by
   induction S with
   | insert b S ih =>
       simp only [TWE.Model.evalNameSet, ih]
       cases b <;> rfl
-  | entries T => simp only [TWE.Model.evalNameSet, evalTree_toTWE_toWordModel hwf]
+  | entries T => simp only [TWE.Model.evalNameSet, evalTree_toTWE_toFlatModel hwf]
   | _ => rfl
 
-theorem evalPath_toTWE_toWordModel {p : TWE.Path Γ V}
+theorem evalPath_toTWE_toFlatModel {p : TWE.Path Γ V}
     (h : ∀ q ∈ p.subterms, (m.evalPath q).Linear) :
-    (m.toWordModel hwf a).toTWE.evalPath p = m.evalPath p := by
+    (m.toFlatModel hwf a).toTWE.evalPath p = m.evalPath p := by
   induction p with
   | init c =>
       have := h _ (TWE.Path.mem_subterms_self _)
       cases c with
       | var x =>
-          simp only [TWE.Model.evalPath, TWE.Model.evalComponent, WordModel.toTWE,
-            TWE.Model.toWordModel] at this ⊢
+          simp only [TWE.Model.evalPath, TWE.Model.evalComponent, FlatModel.toTWE,
+            TWE.Model.toFlatModel] at this ⊢
           cases hx : m.σComp x with
           | name b => rfl
           | _ => simp [hx, Accordion.Path.init, Accordion.Path.Linear] at this
@@ -843,8 +843,8 @@ theorem evalPath_toTWE_toWordModel {p : TWE.Path Γ V}
       rw [ih fun r hr ↦ h r (by simp [TWE.Path.subterms, hr])]
   | nil => rfl
 
-theorem sat_toTWE_toWordModel [DecidableEq Γ] {φ : TWE.Formula Γ V} (h : m.LinearAt φ) :
-    (m.toWordModel hwf a).toTWE ⊨ φ ↔ m ⊨ φ := by
+theorem sat_toTWE_toFlatModel [DecidableEq Γ] {φ : TWE.Formula Γ V} (h : m.LinearAt φ) :
+    (m.toFlatModel hwf a).toTWE ⊨ φ ↔ m ⊨ φ := by
   induction φ with
   | top | bot => exact Iff.rfl
   | conj φ ψ ihφ ihψ =>
@@ -856,8 +856,8 @@ theorem sat_toTWE_toWordModel [DecidableEq Γ] {φ : TWE.Formula Γ V} (h : m.Li
   | neg φ ih => exact not_congr (ih h)
   | atom b =>
       have hpath {p : TWE.Path Γ V} (hp : p ∈ TWE.Formula.paths (.atom b)) :
-          (m.toWordModel hwf a).toTWE.evalPath p = m.evalPath p :=
-        evalPath_toTWE_toWordModel hwf a fun q hq ↦
+          (m.toFlatModel hwf a).toTWE.evalPath p = m.evalPath p :=
+        evalPath_toTWE_toFlatModel hwf a fun q hq ↦
           h q (TWE.Formula.mem_paths_of_mem_subterms hp hq)
       change TWE.Model.satAtom _ b ↔ TWE.Model.satAtom _ b
       cases b with
@@ -865,30 +865,27 @@ theorem sat_toTWE_toWordModel [DecidableEq Γ] {φ : TWE.Formula Γ V} (h : m.Li
           simp only [TWE.Model.satAtom,
             hpath (p := P) (by simp [TWE.Formula.paths, TWE.Path.mem_subterms_self]),
             hpath (p := Q) (by simp [TWE.Formula.paths, TWE.Path.mem_subterms_self])]
-      | pathIsLin P =>
-          simp only [TWE.Model.satAtom,
-            hpath (p := P) (by simp [TWE.Formula.paths, TWE.Path.mem_subterms_self])]
       | treeWalk P T l =>
           simp only [TWE.Model.satAtom,
             hpath (p := P) (by simp [TWE.Formula.paths, TWE.Path.mem_subterms_self]),
-            evalTree_toTWE_toWordModel hwf]
-          rw [show (m.toWordModel hwf a).toTWE.σLoc l = m.σLoc l from
+            evalTree_toTWE_toFlatModel hwf]
+          rw [show (m.toFlatModel hwf a).toTWE.σLoc l = m.σLoc l from
             Path.descend_names_of_linear (hwf.1 l)]
-      | treeShape T sh => simp only [TWE.Model.satAtom, evalTree_toTWE_toWordModel hwf]
-      | setEq S S' => simp only [TWE.Model.satAtom, evalNameSet_toTWE_toWordModel hwf]
+      | treeShape T sh => simp only [TWE.Model.satAtom, evalTree_toTWE_toFlatModel hwf]
+      | setEq S S' => simp only [TWE.Model.satAtom, evalNameSet_toTWE_toFlatModel hwf]
       | setMem A S =>
-          simp only [TWE.Model.satAtom, evalNameSet_toTWE_toWordModel hwf]
+          simp only [TWE.Model.satAtom, evalNameSet_toTWE_toFlatModel hwf]
           cases A <;> rfl
 
 end LinearModelOf
 
 theorem SAT_iff_exists_sat_toTWE [Ord Γ] [DecidableEq Γ] [Nonempty Γ] {φ : TWE.Formula Γ V}
     (hφ : φ.hasLinearConstants) :
-    TWE.Linear.Formula.SAT φ ↔ ∃ M : WordModel Γ V, M.toTWE ⊨ φ := by
+    TWE.Linear.Formula.SAT φ ↔ ∃ M : FlatModel Γ V, M.toTWE ⊨ φ := by
   constructor
   · rintro ⟨⟨m, hwf, hlin⟩, hsat⟩
     obtain ⟨a⟩ := ‹Nonempty Γ›
-    exact ⟨m.toWordModel hwf a, (sat_toTWE_toWordModel hwf a hlin).2 hsat⟩
+    exact ⟨m.toFlatModel hwf a, (sat_toTWE_toFlatModel hwf a hlin).2 hsat⟩
   · rintro ⟨M, hsat⟩
     exact ⟨⟨M.toTWE, wf_toTWE_and_linearAt_toTWE M hφ⟩, hsat⟩
 

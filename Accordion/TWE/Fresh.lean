@@ -32,7 +32,7 @@ class Vars.Fresh (V : Vars) where
   [loc  : Accordion.Fresh V.Loc]
   [set  : Accordion.Fresh V.Set]
 
--- Lean 4.32 rejects the `Comparable` projections as instances unless they are `reducible`.
+-- A projection that carries data must be `reducible` to serve as an instance.
 attribute [reducible, instance]
   Vars.Comparable.name Vars.Comparable.comp Vars.Comparable.path
   Vars.Comparable.loc Vars.Comparable.set Vars.Comparable.tree
@@ -125,7 +125,6 @@ namespace Atom
 
 def free [Vars.Comparable V] : Atom Γ V → Free V
   | .pathEq p q => p.free ∪ q.free
-  | .pathIsLin p => p.free
   | .treeWalk p t l => t.free ∪ p.free ∪ { (∅ : Free V) with loc := {l} }
   | .treeShape t _ => t.free
   | .setEq s s' => s.free ∪ s'.free

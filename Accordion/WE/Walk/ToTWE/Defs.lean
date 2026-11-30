@@ -23,11 +23,16 @@ def Vars (V : Walk.Vars) : TWE.Vars where
 
 end ToTWE
 
+variable {Γ : Type} {V : Walk.Vars}
+
 namespace Path
 
 def toTWE : Path Γ V → TWE.Path Γ (ToTWE.Vars V)
   | .nil => .nil
   | .letter a => .init (.name (.name a))
+  | .empty => .init .empty
+  | .self => .init .self
+  | .parent => .init .parent
   | .var x => .var x
   | .loc l => .loc l
   | .concat p q => toTWE p ++ toTWE q

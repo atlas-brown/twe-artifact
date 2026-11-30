@@ -14,8 +14,8 @@ namespace Bounded
 
 namespace ToLinear
 
-open scoped Accordion.Formula Linear.ToWE.BigConnectives Linear.ToWE.WordModel
-open Linear.ToWE (WordModel WordModel.evalPath)
+open scoped Accordion.Formula Linear.ToWE.BigConnectives Linear.ToWE.FlatModel
+open Linear.ToWE (FlatModel FlatModel.evalPath)
 open WE (GroundWord)
 
 variable {Γ : Type} {V : TWE.Vars}
@@ -25,17 +25,17 @@ attribute [-simp] Accordion.Path.append_eq
 
 section Sat
 
-variable [Ord Γ] (M : WordModel Γ V)
+variable [Ord Γ] (M : FlatModel Γ V)
 
 @[simp] theorem satAtom_pathEq [DecidableEq Γ] {P Q : TWE.Path Γ V} (hP : P.hasLinearConstants)
     (hQ : Q.hasLinearConstants) :
-    M.toTWE.satAtom (.pathEq P Q) ↔ WordModel.evalPath M P = WordModel.evalPath M Q :=
+    M.toTWE.satAtom (.pathEq P Q) ↔ FlatModel.evalPath M P = FlatModel.evalPath M Q :=
   Linear.ToWE.sat_toTWE_pathEq_iff M hP hQ
 
 end Sat
 
 theorem Decomposition.eval_var [Ord Γ] [TWE.Vars.Comparable V] (δ : VariableDecomposition V)
-    (M : WordModel Γ V) (X : V.Path) :
+    (M : FlatModel Γ V) (X : V.Path) :
     Decomposition.eval M (.var (δ.path X)) = (sourceModel δ M).σPath X := by
   simp only [Decomposition.eval, Decomposition.restWords, Decomposition.var, sourceModel,
     List.map_map]
@@ -43,7 +43,7 @@ theorem Decomposition.eval_var [Ord Γ] [TWE.Vars.Comparable V] (δ : VariableDe
 
 section SourceModel
 
-variable [Ord Γ] [TWE.Vars.Comparable V] (δ : VariableDecomposition V) (M : WordModel Γ V)
+variable [Ord Γ] [TWE.Vars.Comparable V] (δ : VariableDecomposition V) (M : FlatModel Γ V)
 
 theorem wf_sourceModel : (sourceModel δ M).WF :=
   ⟨fun _ ↦ Path.linear_descend _, fun T ↦ (M.θ T).2⟩
@@ -66,7 +66,7 @@ theorem evalNameSet_sourceModel [DecidableEq Γ] (S : TWE.Set Γ V) :
     simp_all [TWE.Model.evalNameSet, evalName_sourceModel, evalTree_sourceModel]
   rfl
 
-theorem eqOn_sourceModel {M M' : WordModel Γ V} {U U' : TWE.Free V} (h : M ≡[U] M')
+theorem eqOn_sourceModel {M M' : FlatModel Γ V} {U U' : TWE.Free V} (h : M ≡[U] M')
     (hU : U' ⊆ U) (hδ : δ.free ⊆ U) :
     TWE.Model.EqOn (sourceModel δ M) (sourceModel δ M') U' := by
   have blocks : ∀ X ∈ U'.path, ∀ Y, Y = (δ.path X).1 ∨ Y ∈ (δ.path X).2.map Prod.snd →
@@ -119,16 +119,16 @@ theorem blocksPath_eq_blocksPath_iff {w w' : List Γ} {r r' : List (Step × List
   refine ⟨fun h ↦ ?_, by rintro ⟨rfl, rfl⟩; rfl⟩
   simpa [splitComponents_blocksPath] using congrArg (splitComponents ·.components) h
 
-theorem Decomposition.eval_eq_iff [Ord Γ] (M : WordModel Γ V) (d d' : Decomposition Γ V) :
+theorem Decomposition.eval_eq_iff [Ord Γ] (M : FlatModel Γ V) (d d' : Decomposition Γ V) :
     d.eval M = d'.eval M ↔
       d.steps = d'.steps ∧
-        ∀ B ∈ d.blocks.zip d'.blocks, WordModel.evalPath M B.1 = WordModel.evalPath M B.2 := by
+        ∀ B ∈ d.blocks.zip d'.blocks, FlatModel.evalPath M B.1 = FlatModel.evalPath M B.2 := by
   simp only [eval, blocksPath_eq_blocksPath_iff, restWords, steps, blocks, List.zip_cons_cons,
     List.forall_mem_cons]
   suffices ∀ r r' : List (Step × TWE.Path Γ V),
       r.map (fun p ↦ (p.1, M.evalPath p.2)) = r'.map (fun p ↦ (p.1, M.evalPath p.2)) ↔
         r.map Prod.fst = r'.map Prod.fst ∧ ∀ B ∈ (r.map Prod.snd).zip (r'.map Prod.snd),
-          WordModel.evalPath M B.1 = WordModel.evalPath M B.2 by
+          FlatModel.evalPath M B.1 = FlatModel.evalPath M B.2 by
     rw [this]; tauto
   intro r r'
   induction r generalizing r' <;> cases r' <;> simp_all [and_assoc, and_left_comm]
@@ -147,16 +147,16 @@ theorem blocksPath_append (u v : List Γ) (r : List (Step × List Γ)) :
     blocksPath (u ++ v) r = Path.descend u ++ blocksPath v r := by
   cases r <;> simp [blocksPath, Accordion.Path.join_assoc]
 
-theorem Decomposition.eval_append [Ord Γ] (M : WordModel Γ V) (d d' : Decomposition Γ V) :
+theorem Decomposition.eval_append [Ord Γ] (M : FlatModel Γ V) (d d' : Decomposition Γ V) :
     (d.append d').eval M = d.eval M ++ d'.eval M := by
   obtain ⟨B, r⟩ := d
   cases r with
-  | nil => simp [append, eval, restWords, blocksPath, WordModel.evalPath, blocksPath_append]
+  | nil => simp [append, eval, restWords, blocksPath, FlatModel.evalPath, blocksPath_append]
   | cons p r =>
       simp only [append, eval, restWords, List.map_append]
       induction r generalizing p B with
       | nil =>
-          simp [appendToLast, blocksPath, WordModel.evalPath, blocksPath_append,
+          simp [appendToLast, blocksPath, FlatModel.evalPath, blocksPath_append,
             Accordion.Path.join_assoc]
       | cons q r ih => simp [appendToLast, blocksPath, ih p.2 q, Accordion.Path.join_assoc]
 

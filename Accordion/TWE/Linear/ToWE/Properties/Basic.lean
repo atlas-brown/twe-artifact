@@ -11,11 +11,11 @@ namespace Accordion
 
 namespace TWE
 
-open Linear.ToWE (WordModel)
+open Linear.ToWE (FlatModel)
 
 variable {Γ : Type} {V : TWE.Vars}
 
-theorem Name.evalWord_toWord [Ord Γ] (m : WordModel Γ V) (a : TWE.Name Γ V) :
+theorem Name.evalWord_toWord [Ord Γ] (m : FlatModel Γ V) (a : TWE.Name Γ V) :
     m.toWE.evalWord (TWE.Name.toWord a) = [m.toTWE.evalName a] := by
   cases a <;> rfl
 
@@ -36,7 +36,7 @@ namespace Linear
 
 namespace ToWE
 
-open scoped Accordion.Guess WordModel BigConnectives
+open scoped Accordion.Guess FlatModel BigConnectives
 open FileTree.Focus (follow shapeFollow entriesFollow)
 
 @[simp] theorem InjectAtom.inject_atom (α : Atom Γ V) : (InjectAtom.inject α : Atom Γ V) = α :=
@@ -103,11 +103,11 @@ theorem Conj.mem_sets {β : Conj Γ V} {a : SetAtom Γ V} : a ∈ β.sets ↔ At
   rcases α with _ | _ | _ | _ | _ | _ <;> simp [Atom.set?] at ha
   exact ha ▸ hα
 
-namespace WordModel
+namespace FlatModel
 
 section
 
-variable [Ord Γ] (m : WordModel Γ V)
+variable [Ord Γ] (m : FlatModel Γ V)
 
 @[simp] theorem σName_setName [DecidableEq V.Name] (x y : V.Name) (a : Γ) :
     (m.setName x a).σName y = if y = x then a else m.σName y := rfl
@@ -143,9 +143,9 @@ variable [Ord Γ] (m : WordModel Γ V)
 
 end
 
-variable [Ord Γ] {m m' m'' : WordModel Γ V} {U U' : TWE.Free V}
+variable [Ord Γ] {m m' m'' : FlatModel Γ V} {U U' : TWE.Free V}
 
-theorem EqOn.refl (m : WordModel Γ V) (U : TWE.Free V) : m ≡[U] m :=
+theorem EqOn.refl (m : FlatModel Γ V) (U : TWE.Free V) : m ≡[U] m :=
   ⟨fun _ _ ↦ rfl, fun _ _ ↦ rfl, fun _ _ ↦ rfl, fun _ _ ↦ rfl, fun _ _ ↦ rfl, fun _ _ ↦ rfl⟩
 
 theorem EqOn.symm (h : m ≡[U] m') : m' ≡[U] m :=
@@ -210,11 +210,11 @@ theorem congr_setSet [DecidableEq V.Set] {x : V.Set} {s : Finset Γ} (hx : x ∉
   have : y ≠ x := by rintro rfl; exact hx (Finset.mem_coe.mp hy)
   simp [this]
 
-end WordModel
+end FlatModel
 
 section Sat
 
-variable [Ord Γ] [DecidableEq Γ] {m : WordModel Γ V}
+variable [Ord Γ] [DecidableEq Γ] {m : FlatModel Γ V}
 
 @[simp] theorem Conj.sat_nil : Conj.sat m ([] : Conj Γ V) := by
   simp [Conj.sat]
@@ -280,7 +280,7 @@ variable [Ord Γ] [DecidableEq Γ] {m : WordModel Γ V}
   simp only [Guess.sat, Guess.mem_flatMap]
   exact ⟨fun ⟨β, ⟨x, hx, hβ⟩, h⟩ ↦ ⟨x, hx, β, hβ, h⟩, fun ⟨x, hx, β, hβ, h⟩ ↦ ⟨β, ⟨x, hx, hβ⟩, h⟩⟩
 
-theorem SetAtom.sat_withTrees (m : WordModel Γ V)
+theorem SetAtom.sat_withTrees (m : FlatModel Γ V)
     (θ : V.Tree → { f : FileTree.Focus Γ // f.Canonical }) (a : SetAtom Γ V) :
     a.sat (m.withTrees θ) ↔ a.sat m := by
   have hname : ∀ x : TWE.Name Γ V, (m.withTrees θ).toTWE.evalName x = m.toTWE.evalName x := by
@@ -355,7 +355,7 @@ end Words
 
 section Eval
 
-variable [Ord Γ] (m : WordModel Γ V)
+variable [Ord Γ] (m : FlatModel Γ V)
 
 @[simp] theorem evalWord_loc (l : V.Loc) :
     m.toWE.evalWord (TWE.Path.toWord (.loc l)) = m.σLoc l := rfl
@@ -368,8 +368,8 @@ variable [Ord Γ] (m : WordModel Γ V)
 
 @[simp] theorem evalWord_empty : m.toWE.evalWord (.empty : Word Γ V) = [] := rfl
 
-@[simp] theorem WordModel.evalPath_append (P Q : TWE.Path Γ V) :
-    WordModel.evalPath m (P ++ Q) = WordModel.evalPath m P ++ WordModel.evalPath m Q := rfl
+@[simp] theorem FlatModel.evalPath_append (P Q : TWE.Path Γ V) :
+    FlatModel.evalPath m (P ++ Q) = FlatModel.evalPath m P ++ FlatModel.evalPath m Q := rfl
 
 @[simp] theorem σLoc_toTWE (ℓ : V.Loc) : m.toTWE.σLoc ℓ = (m.σLoc ℓ : Accordion.Path Γ) := rfl
 
@@ -382,7 +382,7 @@ theorem evalName_toTWE_withSets (σSet : V.Set → Finset Γ) (a : TWE.Name Γ V
 theorem observesShape_var_withTrees (θ : V.Tree → { f : FileTree.Focus Γ // f.Canonical })
     (x : V.Tree) (path : List Γ) (h : TWE.Shape) :
     ObservesShape (m.withTrees θ) (.var x) path h ↔ shapeFollow (θ x).1 path = some h := by
-  simp [ObservesShape, WordModel.withTrees, TWE.Model.evalTree, WordModel.toTWE]
+  simp [ObservesShape, FlatModel.withTrees, TWE.Model.evalTree, FlatModel.toTWE]
 
 end Eval
 
@@ -467,9 +467,9 @@ namespace Linear
 
 namespace ToWE
 
-open scoped Accordion.Guess WordModel BigConnectives
+open scoped Accordion.Guess FlatModel BigConnectives
 open FileTree.Focus (follow shapeFollow entriesFollow)
-open Linear.ToWE (WordModel)
+open Linear.ToWE (FlatModel)
 
 /-- Reduces `D.AllAtoms P` to `P α` for the atoms `α` of `D`, along the connectives of `D`. -/
 scoped macro "all_atoms" : tactic => `(tactic| repeat' first
@@ -561,7 +561,7 @@ scoped macro "free_vars" : tactic => `(tactic| simp_all [TWE.Free.subset_iff, At
 
 section Congr
 
-variable [Ord Γ] [TWE.Vars.Comparable V] {m m' : WordModel Γ V} {U : TWE.Free V}
+variable [Ord Γ] [TWE.Vars.Comparable V] {m m' : FlatModel Γ V} {U : TWE.Free V}
 
 theorem evalWord_congr (h : m ≡[U] m') {w : Word Γ V} (hw : Word.free w ⊆ U) :
     m.toWE.evalWord w = m'.toWE.evalWord w := by
@@ -596,8 +596,8 @@ theorem sat_wordFormula_congr (h : m ≡[U] m') {F : WordFormula Γ V}
       exact or_congr (ihφ h₁) (ihψ h₂)
   | neg φ ih => exact not_congr (ih hF)
 
-theorem WordModel.evalPath_congr (h : m ≡[U] m') {P : TWE.Path Γ V} (hP : P.free ⊆ U) :
-    WordModel.evalPath m P = WordModel.evalPath m' P := by
+theorem FlatModel.evalPath_congr (h : m ≡[U] m') {P : TWE.Path Γ V} (hP : P.free ⊆ U) :
+    FlatModel.evalPath m P = FlatModel.evalPath m' P := by
   induction P with
   | nil => rfl
   | init b =>
@@ -728,14 +728,14 @@ end PrefixMacros
 
 section SatFresh
 
-variable [Ord Γ] [DecidableEq Γ] {m : WordModel Γ V} {U : TWE.Free V}
+variable [Ord Γ] [DecidableEq Γ] {m : FlatModel Γ V} {U : TWE.Free V}
   {D E : Guess (Conj Γ V)}
 
 theorem SatPreserving.satPreservingIn {β : Conj Γ V} (h : SatPreserving U β D)
-    (M : WordModel Γ V → Prop) : SatPreservingIn M U β D :=
+    (M : FlatModel Γ V → Prop) : SatPreservingIn M U β D :=
   fun m _ ↦ h m
 
-theorem SatPreservingIn.of_atom {M : WordModel Γ V → Prop} {α : Atom Γ V}
+theorem SatPreservingIn.of_atom {M : FlatModel Γ V → Prop} {α : Atom Γ V}
     (h : ∀ m, M m → (D.satFresh m U ↔ α.sat m)) : SatPreservingIn M U [α] D := by
   simpa [SatPreservingIn] using h
 
@@ -798,13 +798,13 @@ theorem FreshM.run_mapM {α β : Type} (f : α → FreshM V β)
         exact ⟨W', Free.Subset.trans hnext hW', Or.inr hmem⟩
 
 theorem Guess.satFresh_mapM_iff [Ord Γ] [DecidableEq Γ] [TWE.Vars.Comparable V] {X F : Type}
-    (toGuess : F → Guess (Conj Γ V)) (f : X → FreshM V F) (P : WordModel Γ V → X → Prop)
+    (toGuess : F → Guess (Conj Γ V)) (f : X → FreshM V F) (P : FlatModel Γ V → X → Prop)
     {U₀ : TWE.Free V} (hrun : ∀ x W, W ⊆ ((f x).run W).2) {xs : List X}
     (hfree : ∀ x ∈ xs, ∀ W, U₀ ⊆ W →
       (toGuess ((f x).run W).1).AllAtoms (·.free ⊆ ((f x).run W).2))
-    (hf : ∀ x ∈ xs, ∀ {U W} (m : WordModel Γ V), U₀ ⊆ U → U ⊆ W →
+    (hf : ∀ x ∈ xs, ∀ {U W} (m : FlatModel Γ V), U₀ ⊆ U → U ⊆ W →
       ((toGuess ((f x).run W).1).satFresh m U ↔ P m x))
-    {U W : TWE.Free V} (m : WordModel Γ V) (hU : U₀ ⊆ U) (hW : U ⊆ W) :
+    {U W : TWE.Free V} (m : FlatModel Γ V) (hU : U₀ ⊆ U) (hW : U ⊆ W) :
     Guess.satFresh m U (⋀ y ∈ ((xs.mapM f).run W).1, toGuess y) ↔ ∀ x ∈ xs, P m x := by
   induction xs generalizing U W m with
   | nil => exact iff_of_true (Guess.satFresh_of_sat (by simp)) (by simp)

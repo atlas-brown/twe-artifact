@@ -341,7 +341,7 @@ theorem groundBaseTreeRealisation_iff
 end Ground
 
 theorem baseTreeRealisation_iff [Ord Γ] [Std.TransOrd Γ] [Std.LawfulEqOrd Γ] [DecidableEq Γ]
-    [DecidableEq V.Tree] (m : WordModel Γ V) (atoms : List (BaseShapeAssertion Γ V)) :
+    [DecidableEq V.Tree] (m : FlatModel Γ V) (atoms : List (BaseShapeAssertion Γ V)) :
     (∃ θ, BaseShapeAssertionsSat (m.withTrees θ) atoms) ↔
       FunctionalConsistency (evalBaseShapeAssertions m atoms) ∧
         LeafCondition (evalBaseShapeAssertions m atoms) := by

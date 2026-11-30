@@ -271,15 +271,15 @@ inductive SStep : (c : Command Γ X) → (sς : SState Γ X V) → (c' : Command
           ⟨ρ, T, π⟩
           .skip
           ⟨ρ[x ↦ T[L]], T, π'⟩
-  /-- Fresh location `L` and canonical output `Q`. -/
-  | realpath {x e P Φ ρ T π π'} (L : V.Loc) (Q : V.Path)
+  /-- Fresh location. -/
+  | realpath {x e P Φ ρ T π π'} (L : V.Loc)
       : (e ⇓[ρ] (.path P) ∣ Φ)
-      → π' = π ⋏ Φ ⋏ (T ⊢ P ⇝ L ∶∼ .absent ⋏ Q ≐ L ⋏ Lin Q)
+      → π' = π ⋏ Φ ⋏ T ⊢ P ⇝ L ∶∼ .absent
       → TWE.Formula.SAT π'
       → SStep (.realpath x e)
           ⟨ρ, T, π⟩
           .skip
-          ⟨ρ[x ↦ Q], T, π'⟩
+          ⟨ρ[x ↦ (L : TWE.Path Γ V)], T, π'⟩
   /-- Fresh location `L` and directory contents `S`. -/
   | opendir {x e P Φ ρ T π π'} (L : V.Loc) (S : V.Set)
       : (e ⇓[ρ] (.path P) ∣ Φ)
@@ -289,23 +289,23 @@ inductive SStep : (c : Command Γ X) → (sς : SState Γ X V) → (c' : Command
           ⟨ρ, T, π⟩
           .skip
           ⟨ρ[x ↦ S], T, π'⟩
-  | readdirNil {r x y e S Φ ρ T π π'}
+  | readdirNil {x y e S Φ ρ T π π'}
       : (e ⇓[ρ] (.set S) ∣ Φ)
       → π' = π ⋏ Φ ⋏ S ≐ ∅
       → TWE.Formula.SAT π'
-      → SStep (.readdir r x y e)
+      → SStep (.readdir x y e)
           ⟨ρ, T, π⟩
           .skip
-          ⟨(ρ[r ↦ (⊥ : TWE.Formula Γ V)])[x ↦ S], T, π'⟩
+          ⟨ρ[x ↦ S], T, π'⟩
   /-- Fresh `R`, `XA`. -/
-  | readdirCons {r x y e S Φ ρ T π π'} (R : V.Set) (XA : V.Name)
+  | readdirCons {x y e S Φ ρ T π π'} (R : V.Set) (XA : V.Name)
       : (e ⇓[ρ] (.set S) ∣ Φ)
       → π' = π ⋏ Φ ⋏ (S ≐ .insert XA R ⋏ ∼XA ∈̇ R)
       → TWE.Formula.SAT π'
-      → SStep (.readdir r x y e)
+      → SStep (.readdir x y e)
           ⟨ρ, T, π⟩
           .skip
-          ⟨((ρ[r ↦ (⊤ : TWE.Formula Γ V)])[x ↦ R])[y ↦ (XA : TWE.Path Γ V)], T, π'⟩
+          ⟨(ρ[x ↦ R])[y ↦ (XA : TWE.Path Γ V)], T, π'⟩
 
 notation:50 "(" c ", " sς ")" " ⇝ " "(" c' ", " sς' ")" => SStep c sς c' sς'
 

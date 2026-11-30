@@ -513,25 +513,15 @@ theorem sstep_complete [Std.TransOrd Γ] [Std.LawfulEqOrd Γ] [TWE.Vars.Unbounde
         rw [SState.instantiate_of_evalTree hTv, TWE.Model.instantiateStore_set hInst, hρ']⟩
   | @realpath x e p ρc τ C τ' hev hres =>
       obtain ⟨_, hT, ⟨⟩⟩ := TWE.Model.instantiateState_some hς
-      obtain ⟨Φ, P, L, m₁, hs, hm₁, heq, hΦ, hLv, hwalk, -, hsel⟩ :=
+      obtain ⟨Φ, P, L, m', hs, hm', heq, hΦ, hLv, hwalk, -, hsel⟩ :=
         seval_complete_loc U huρ huT hm hT hev hres
-      have hA : m₁ ⊨ T ⊢ P ⇝ L ∶∼ .absent := ⟨hwalk, TWE.Model.not_sat_absent hsel⟩
-      obtain ⟨Q, hQ⟩ := Infinite.exists_notMem_finset
-        (U ∪ Φ.free ∪ (T ⊢ P ⇝ L ∶∼ TWE.Shape.absent).free).path
-      have ew := TWE.Model.congr_setPath (m := m₁) (p := C.path) hQ
-      have heq' := heq.trans (ew.mono (by free_subset))
-      obtain ⟨hv', hπ₁, hTv, hρ'⟩ := state_congr hu heq' hvalid hπ hT
-      have hm' : (m₁[Q ↦ C.path]).WF := hm₁
-      have hInst : ⟦(Q : TWE.Path Γ V)⟧ (m₁[Q ↦ C.path]) = some (.path C.path) := by
-        simp [SVal.instantiate, TWE.Model.evalPath]
-      have hπ' : m₁[Q ↦ C.path] ⊨ π ⋏ Φ ⋏
-          (T ⊢ P ⇝ L ∶∼ .absent ⋏ (Q : TWE.Path Γ V) ≐ L ⋏ Lin (Q : TWE.Path Γ V)) :=
-        ⟨⟨hπ₁, (TWE.Model.sat_congr ew (by free_subset)).mp hΦ⟩,
-          ⟨(TWE.Model.sat_congr ew (by free_subset)).mp hA, by
-            simp [TWE.Model.satAtom, TWE.Model.evalPath, hLv]⟩, by
-            simpa [TWE.Model.satAtom, TWE.Model.evalPath] using C.path_linear⟩
-      exact ⟨ρ.set x Q, T, _, m₁[Q ↦ C.path], SStep.realpath L Q hs rfl ⟨_, hm', hπ'⟩, hm',
-        SStore.valid_set hv' hInst, hπ', heq', by
+      obtain ⟨hv', hπ₁, hTv, hρ'⟩ := state_congr hu heq hvalid hπ hT
+      have hInst : ⟦(L : TWE.Path Γ V)⟧ m' = some (.path C.path) := by
+        simp [SVal.instantiate, TWE.Model.evalPath, hLv]
+      have hπ' : m' ⊨ π ⋏ Φ ⋏ T ⊢ P ⇝ L ∶∼ .absent :=
+        ⟨⟨hπ₁, hΦ⟩, hwalk, TWE.Model.not_sat_absent hsel⟩
+      exact ⟨ρ.set x L, T, _, m', SStep.realpath L hs rfl ⟨m', hm', hπ'⟩, hm',
+        SStore.valid_set hv' hInst, hπ', heq, by
         rw [SState.instantiate_of_evalTree hTv, TWE.Model.instantiateStore_set hInst, hρ']⟩
   | @opendir x e p ρc τ C δ hev hres =>
       obtain ⟨_, hT, ⟨⟩⟩ := TWE.Model.instantiateState_some hς
@@ -560,20 +550,18 @@ theorem sstep_complete [Std.TransOrd Γ] [Std.LawfulEqOrd Γ] [TWE.Vars.Unbounde
       exact ⟨ρ.set x S, T, _, m₁[S ↦ FileTree.Entries.dom δ],
         SStep.opendir L S hs rfl ⟨_, hm', hπ'⟩, hm', SStore.valid_set hv' hInst, hπ', heq', by
         rw [SState.instantiate_of_evalTree hTv, TWE.Model.instantiateStore_set hInst, hρ']⟩
-  | @readdirNil r x y e ρc τ hev =>
+  | @readdirNil x y e ρc τ hev =>
       obtain ⟨_, hT, ⟨⟩⟩ := TWE.Model.instantiateState_some hς
       obtain ⟨Φ, Ŝ, m₁, hs, hm₁, heq, hsat, hi⟩ := seval_complete U huρ hm hev
       obtain ⟨S, rfl, hS⟩ := SVal.instantiate_eq_directory hi
       obtain ⟨hv₁, hπ₁, hT₁, hρ₁⟩ := state_congr hu heq hvalid hπ hT
-      have hInstR : ⟦(⊥ : TWE.Formula Γ V)⟧ m₁ = some (.bool false) := rfl
       have hπ' : m₁ ⊨ π ⋏ Φ ⋏ S ≐ ∅ :=
         ⟨⟨hπ₁, hsat⟩, by simp [TWE.Model.satAtom, TWE.Model.evalNameSet, hS]⟩
-      exact ⟨(ρ.set r (⊥ : TWE.Formula Γ V)).set x S, T, _, m₁,
+      exact ⟨ρ.set x S, T, _, m₁,
         SStep.readdirNil hs rfl ⟨m₁, hm₁, hπ'⟩, hm₁,
-        SStore.valid_set (SStore.valid_set hv₁ hInstR) hi, hπ', heq, by
-        rw [SState.instantiate_of_evalTree hT₁, TWE.Model.instantiateStore_set hi,
-          TWE.Model.instantiateStore_set hInstR, hρ₁]⟩
-  | @readdirCons r x y e ρc τ a Δ hev hmem =>
+        SStore.valid_set hv₁ hi, hπ', heq, by
+        rw [SState.instantiate_of_evalTree hT₁, TWE.Model.instantiateStore_set hi, hρ₁]⟩
+  | @readdirCons x y e ρc τ a Δ hev hmem =>
       obtain ⟨_, hT, ⟨⟩⟩ := TWE.Model.instantiateState_some hς
       obtain ⟨Φ, Ŝ, m₁, hs, hm₁, heq, hsat, hi⟩ := seval_complete U huρ hm hev
       obtain ⟨S, rfl, hS⟩ := SVal.instantiate_eq_directory hi
@@ -585,8 +573,6 @@ theorem sstep_complete [Std.TransOrd Γ] [Std.LawfulEqOrd Γ] [TWE.Vars.Unbounde
       obtain ⟨hv', hπ₁, hTv, hρ'⟩ := state_congr hu heq' hvalid hπ hT
       have hm' : ((m₁[R ↦ Δ.erase a])[XA ↦ a]).WF := hm₁
       have hSv := (TWE.Model.evalNameSet_congr ew (by free_subset)).symm.trans hS
-      have hInstR : ⟦(⊤ : TWE.Formula Γ V)⟧ ((m₁[R ↦ Δ.erase a])[XA ↦ a]) =
-          some (.bool true) := rfl
       have hInstX : ⟦(R : TWE.Set Γ V)⟧ ((m₁[R ↦ Δ.erase a])[XA ↦ a]) =
           some (.directory (Δ.erase a)) := by simp [SVal.instantiate, TWE.Model.evalNameSet]
       have hInstY : ⟦(XA : TWE.Path Γ V)⟧ ((m₁[R ↦ Δ.erase a])[XA ↦ a]) =
@@ -597,13 +583,13 @@ theorem sstep_complete [Std.TransOrd Γ] [Std.LawfulEqOrd Γ] [TWE.Vars.Unbounde
           by simp [TWE.Model.satAtom, TWE.Model.evalNameSet, TWE.Model.evalName, hSv,
             Finset.insert_erase hmem],
           by simp [TWE.Model.satAtom, TWE.Model.evalNameSet, TWE.Model.evalName]⟩
-      exact ⟨((ρ.set r (⊤ : TWE.Formula Γ V)).set x R).set y (XA : TWE.Path Γ V), T, _,
+      exact ⟨(ρ.set x R).set y (XA : TWE.Path Γ V), T, _,
         (m₁[R ↦ Δ.erase a])[XA ↦ a],
         SStep.readdirCons R XA hs rfl ⟨_, hm', hπ'⟩, hm',
-        SStore.valid_set (SStore.valid_set (SStore.valid_set hv' hInstR) hInstX) hInstY,
+        SStore.valid_set (SStore.valid_set hv' hInstX) hInstY,
         hπ', heq', by
         rw [SState.instantiate_of_evalTree hTv, TWE.Model.instantiateStore_set hInstY,
-          TWE.Model.instantiateStore_set hInstX, TWE.Model.instantiateStore_set hInstR, hρ']⟩
+          TWE.Model.instantiateStore_set hInstX, hρ']⟩
 
 theorem smultistep_complete_aux [Std.TransOrd Γ] [Std.LawfulEqOrd Γ] [TWE.Vars.Unbounded V]
     {c c' : Command Γ X} {ς ς' : State Γ X}

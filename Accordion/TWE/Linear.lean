@@ -29,7 +29,6 @@ def paths : TWE.Formula Γ V → List (TWE.Path Γ V)
   | .conj φ ψ | .disj φ ψ => paths φ ++ paths ψ
   | .neg φ => paths φ
   | .atom (.pathEq p q) => p.subterms ++ q.subterms
-  | .atom (.pathIsLin p) => p.subterms
   | .atom (.treeWalk p _ _) => p.subterms
   | .atom (.treeShape _ _) | .atom (.setEq _ _) | .atom (.setMem _ _) => []
 

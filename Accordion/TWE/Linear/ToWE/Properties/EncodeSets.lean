@@ -12,8 +12,8 @@ namespace Linear
 
 namespace ToWE
 
-open scoped Accordion.Guess WordModel BigConnectives
-open WordModel (withSets)
+open scoped Accordion.Guess FlatModel BigConnectives
+open FlatModel (withSets)
 
 variable {Γ : Type} {V : TWE.Vars}
 
@@ -26,13 +26,13 @@ theorem rewriteSetDisequality_satPreserving [Ord Γ] [DecidableEq Γ] [TWE.Vars.
   refine .of_atom fun m ↦ ?_
   let A : V.Name := Fresh.fresh U.name
   have hA : A ∉ U.name := Fresh.fresh_notMem _
-  have hsat : ∀ m' : WordModel Γ V,
+  have hsat : ∀ m' : FlatModel Γ V,
       Guess.sat m' ((rewriteSetDisequality (.set (.eq false S₁ S₂))).run U).1 ↔
         (m'.σName A ∈ S₁.eval m' ∧ m'.σName A ∉ S₂.eval m') ∨
           (m'.σName A ∉ S₁.eval m' ∧ m'.σName A ∈ S₂.eval m') := by
     intro m'
     change Guess.sat m' (A ∈̇ S₁ ∧ A ∉̇ S₂ ∨ A ∉̇ S₁ ∧ A ∈̇ S₂) ↔ _
-    simp [Atom.sat, SetAtom.sat, TWE.Model.evalName, WordModel.toTWE]
+    simp [Atom.sat, SetAtom.sat, TWE.Model.evalName, FlatModel.toTWE]
   change _ ↔ S₁.eval m ≠ S₂.eval m
   constructor
   · rintro ⟨m', hm, hD⟩ hequal
@@ -42,7 +42,7 @@ theorem rewriteSetDisequality_satPreserving [Ord Γ] [DecidableEq Γ] [TWE.Vars.
     tauto
   · intro hne
     obtain ⟨a, ha⟩ := not_forall.1 (mt Finset.ext hne)
-    have hm : m ≡[U] m.setName A a := WordModel.congr_setName hA
+    have hm : m ≡[U] m.setName A a := FlatModel.congr_setName hA
     have hσ : (m.setName A a).σName A = a := by simp
     refine ⟨_, hm, (hsat _).2 ?_⟩
     rw [← SetTerm.eval_congr hm h₁, ← SetTerm.eval_congr hm h₂, hσ]
@@ -68,7 +68,7 @@ section Encoding
 
 variable [Ord Γ]
 
-variable [DecidableEq Γ] (m : WordModel Γ V) (sentinel : V.Name)
+variable [DecidableEq Γ] (m : FlatModel Γ V) (sentinel : V.Name)
 
 theorem mem_encodedSet {c a : Γ} {names : List (TWE.Name Γ V)} :
     a ∈ encodedSet m c names ↔ a ≠ c ∧ ∃ t ∈ names, m.toTWE.evalName t = a := by
@@ -171,7 +171,7 @@ theorem SetAtom.free_subset_of_mem_names {α : SetAtom Γ V} (hα : α.free ⊆ 
 
 end Names
 
-theorem exists_finset_card_le_setWordBound [Ord Γ] [DecidableEq Γ] [Nonempty Γ] (m : WordModel Γ V)
+theorem exists_finset_card_le_setWordBound [Ord Γ] [DecidableEq Γ] [Nonempty Γ] (m : FlatModel Γ V)
     (atoms : List (SetAtom Γ V)) (hsat : ∀ α ∈ atoms, α.sat m) :
     ∃ U : Finset Γ, U.card ≤ setWordBound atoms ∧
       (∀ a ∈ atoms.flatMap SetAtom.names, m.toTWE.evalName a ∈ U) ∧
@@ -346,7 +346,7 @@ theorem run_encodeSets_equisat [Infinite Γ] [Ord Γ] [DecidableEq Γ]
       (setWordBound β.sets) (β.sets.flatMap SetAtom.variables) (fun x ↦ m.σSet x ∩ U) c
       (fun x hx ↦ hc (Finset.mem_inter.1 hx).2)
       (fun x ↦ (Finset.card_le_card Finset.inter_subset_right).trans hU)
-    let m' : WordModel Γ V := { m with σName := f }
+    let m' : FlatModel Γ V := { m with σName := f }
     have hm : m ≡[W] m' :=
       ⟨fun y hy ↦ (hfW y (Finset.mem_coe.1 hy)).symm, fun _ _ ↦ rfl, fun _ _ ↦ rfl,
         fun _ _ ↦ rfl, fun _ _ ↦ rfl, fun _ _ ↦ rfl⟩

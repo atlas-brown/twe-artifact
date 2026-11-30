@@ -14,6 +14,9 @@ namespace Norm
 inductive Path (Γ : Type) (X : Type) where
   | nil
   | letter (a : Γ)
+  | empty
+  | self
+  | parent
   | var (x : X)
   | concat (p q : Path Γ X)
   | norm (p : Path Γ X)
@@ -35,7 +38,7 @@ scoped notation:60 p:61 " ≐ " q:61 => Accordion.Formula.atom (Atom.pathEq p q)
 namespace Formula
 
 open scoped Accordion.Formula in
-def pathBalanced [Inhabited Γ] (p : Path Γ X) : Formula Γ X :=
+def pathBalanced {Γ X : Type} [Inhabited Γ] (p : Path Γ X) : Formula Γ X :=
   (.norm p ≐ ε) ⋏ ∼(.norm (.letter default ++ p) ≐ ε)
 
 end Formula
@@ -50,6 +53,9 @@ namespace Model
 def evalPath (m : Model Γ X) : Path Γ X → Accordion.Path Γ
   | .nil => ε
   | .letter a => (a : Accordion.Path Γ)
+  | .empty => (ϵ : Accordion.Component Γ)
+  | .self => (∙ : Accordion.Component Γ)
+  | .parent => (‥ : Accordion.Component Γ)
   | .var x => m.σPath x
   | .concat p q => m.evalPath p ++ m.evalPath q
   | .norm p => (m.evalPath p).norm

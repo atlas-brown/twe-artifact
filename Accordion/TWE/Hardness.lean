@@ -4,6 +4,7 @@ public import Accordion.WE.Len.ToNorm
 public import Accordion.WE.Len.ToShapeReg
 public import Accordion.WE.Len.ToTWE
 public import Accordion.WE.Len.ToWalk
+public import Accordion.WE.Norm.ToWalk
 
 @[expose] public section
 
@@ -11,22 +12,22 @@ namespace Accordion
 
 namespace WE
 
-variable {Γ : Type} {V : Vars} [Inhabited Γ]
-
 namespace Len
 
-/-- WE + LEN reduces to WE + NORM (§5.1, Theorem 2). -/
+variable {Γ : Type} {V : Vars} [Inhabited Γ]
+
+/-- WE + LEN reduces to WE + NORM (§5.1, Theorem 3). -/
 theorem toNorm_equisat (φ : Formula Γ V) :
     Norm.Formula.SAT (Formula.toNorm φ) ↔ Formula.SAT φ :=
   Formula.toNorm_equisat φ
 
-/-- WE + LEN reduces to WE + WALK (§5.1, Theorem 3). -/
+/-- WE + LEN reduces to WE + WALK (§5.2, Theorem 4). -/
 theorem toWalk_equisat [Ord Γ] [Std.TransOrd Γ] [Std.LawfulEqOrd Γ]
     (φ : Formula Γ V) :
     Walk.Formula.SAT (Formula.toWalk φ) ↔ Formula.SAT φ :=
   Formula.toWalk_equisat φ
 
-/-- WE + LEN reduces to WE + SHAPE + REG (§5.2). -/
+/-- WE + LEN reduces to WE + SHAPE + REG (§5.3, Theorem 5). -/
 theorem toShapeReg_equisat [Ord Γ] [Std.TransOrd Γ] [Std.LawfulEqOrd Γ]
     (φ : Formula Γ V) :
     ShapeReg.Formula.SAT (Formula.toShapeReg φ) ↔ Formula.SAT φ :=
@@ -49,6 +50,17 @@ theorem toTWE_toWalk_equisat [Ord Γ] [Std.TransOrd Γ] [Std.LawfulEqOrd Γ] [De
   Formula.toTWE_toWalk_equisat φ
 
 end Len
+
+namespace Norm
+
+variable {Γ X : Type}
+
+/-- WE + NORM reduces to WE + WALK (Fig. 7). -/
+theorem toWalk_equisat [Ord Γ] [Std.TransOrd Γ] [Std.LawfulEqOrd Γ] (φ : Formula Γ X) :
+    Walk.Formula.SAT (Formula.toWalk φ) ↔ Formula.SAT φ :=
+  Formula.toWalk_equisat φ
+
+end Norm
 
 end WE
 

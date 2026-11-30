@@ -396,14 +396,12 @@ theorem sstep_sound_aux {c c' : Command Γ X} {s s' : SState Γ X V}
       have hInst := TWE.Model.instantiate_tree_iff.mpr ⟨τ₁, hsel, rfl⟩
       rw [TWE.Model.instantiateStore_set hInst]
       exact ⟨SStore.valid_set hρ hInst, Step.stat (seval_sound_path hev hπ.1.2 hρ) hres⟩
-  | realpath L Q hev heq hsat =>
+  | realpath L hev heq hsat =>
       subst heq
       cases hτ.symm.trans hτ'
-      obtain ⟨C, τ₁, hres, hCL, -⟩ := walkNotIn_sound hm hτ hπ.2.1.1
-      have hInst : ⟦(Q : TWE.Path Γ V)⟧ m = some (.path C.path) := by
-        have h : m.σPath Q = m.σLoc L := by
-          simpa [TWE.Model.satAtom, TWE.Model.evalPath] using hπ.2.1.2
-        simp [SVal.instantiate, TWE.Model.evalPath, h, hCL]
+      obtain ⟨C, τ₁, hres, hCL, -⟩ := walkNotIn_sound hm hτ hπ.2
+      have hInst : ⟦(L : TWE.Path Γ V)⟧ m = some (.path C.path) := by
+        simp [SVal.instantiate, TWE.Model.evalPath, hCL]
       rw [TWE.Model.instantiateStore_set hInst]
       exact ⟨SStore.valid_set hρ hInst, Step.realpath (seval_sound_path hev hπ.1.2 hρ) hres⟩
   | opendir L S hev heq hsat =>
@@ -424,9 +422,8 @@ theorem sstep_sound_aux {c c' : Command Γ X} {s s' : SState Γ X V}
       obtain ⟨Δ, hS, rfl⟩ := TWE.Model.instantiate_set_eq hv'
       obtain rfl : Δ = ∅ := by
         simpa [TWE.Model.satAtom, TWE.Model.evalNameSet, hS] using hπ.2
-      have hInstR : ⟦(⊥ : TWE.Formula Γ V)⟧ m = some (.bool false) := rfl
-      rw [TWE.Model.instantiateStore_set hv', TWE.Model.instantiateStore_set hInstR]
-      exact ⟨SStore.valid_set (SStore.valid_set hρ hInstR) hv', Step.readdirNil hEval⟩
+      rw [TWE.Model.instantiateStore_set hv']
+      exact ⟨SStore.valid_set hρ hv', Step.readdirNil hEval⟩
   | readdirCons R XA hev heq hsat =>
       subst heq
       cases hτ.symm.trans hτ'
@@ -436,15 +433,14 @@ theorem sstep_sound_aux {c c' : Command Γ X} {s s' : SState Γ X V}
         simpa [TWE.Model.satAtom, TWE.Model.evalNameSet, TWE.Model.evalName, hS] using hπ.2.1
       have hnotMem : m.σName XA ∉ m.σSet R := by
         simpa [TWE.Model.satAtom, TWE.Model.evalNameSet, TWE.Model.evalName] using hπ.2.2
-      have hInstR : ⟦(⊤ : TWE.Formula Γ V)⟧ m = some (.bool true) := rfl
       have hInstX : ⟦(R : TWE.Set Γ V)⟧ m = some (.directory (m.σSet R)) := by
         simp [SVal.instantiate, TWE.Model.evalNameSet]
       have hInstY : ⟦(XA : TWE.Path Γ V)⟧ m = some (.path (Path.init (.name (m.σName XA)))) := by
         simp [SVal.instantiate, TWE.Model.evalPath, TWE.Model.evalComponent, TWE.Model.evalName,
           Path.init]
       rw [TWE.Model.instantiateStore_set hInstY, TWE.Model.instantiateStore_set hInstX,
-        TWE.Model.instantiateStore_set hInstR, ← Finset.erase_insert hnotMem]
-      exact ⟨SStore.valid_set (SStore.valid_set (SStore.valid_set hρ hInstR) hInstX) hInstY,
+        ← Finset.erase_insert hnotMem]
+      exact ⟨SStore.valid_set (SStore.valid_set hρ hInstX) hInstY,
         Step.readdirCons hEval (Finset.mem_insert_self _ _)⟩
 
 theorem smultistep_sound_aux {c c' : Command Γ X} {s s' : SState Γ X V}

@@ -21,6 +21,7 @@ public import Accordion.WE.LenEq.ToShapeReg
 public import Accordion.WE.LenEq.ToWalk
 public import Accordion.WE.Norm
 public import Accordion.WE.Norm.ToTWE
+public import Accordion.WE.Norm.ToWalk
 public import Accordion.WE.ShapeReg
 public import Accordion.WE.Walk
 public import Accordion.WE.Walk.ToTWE

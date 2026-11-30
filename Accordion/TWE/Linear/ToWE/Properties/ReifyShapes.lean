@@ -12,7 +12,7 @@ namespace Linear
 
 namespace ToWE
 
-open scoped Accordion.Guess WordModel Accordion.Formula BigConnectives
+open scoped Accordion.Guess FlatModel Accordion.Formula BigConnectives
 
 variable {Γ : Type} {V : TWE.Vars}
 
@@ -39,7 +39,7 @@ end Run
 
 section Realising
 
-variable [Ord Γ] (m : WordModel Γ V) (A : List (BaseShapeAssertion Γ V))
+variable [Ord Γ] (m : FlatModel Γ V) (A : List (BaseShapeAssertion Γ V))
 
 theorem functionalConsistency_iff :
     FunctionalConsistency (evalBaseShapeAssertions m A) ↔

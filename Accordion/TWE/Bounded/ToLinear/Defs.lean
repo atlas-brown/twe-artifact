@@ -29,14 +29,14 @@ def Formula.compVars : TWE.Formula Γ V → List V.Comp
   | .conj φ ψ | .disj φ ψ => compVars φ ++ compVars ψ
   | .neg φ => compVars φ
   | .atom (.pathEq p q) => p.compVars ++ q.compVars
-  | .atom (.pathIsLin p) | .atom (.treeWalk p _ _) => p.compVars
+  | .atom (.treeWalk p _ _) => p.compVars
 
 def Formula.pathVars : TWE.Formula Γ V → List V.Path
   | .top | .bot | .atom (.treeShape _ _) | .atom (.setEq _ _) | .atom (.setMem _ _) => []
   | .conj φ ψ | .disj φ ψ => pathVars φ ++ pathVars ψ
   | .neg φ => pathVars φ
   | .atom (.pathEq p q) => p.pathVars ++ q.pathVars
-  | .atom (.pathIsLin p) | .atom (.treeWalk p _ _) => p.pathVars
+  | .atom (.treeWalk p _ _) => p.pathVars
 
 namespace Bounded
 

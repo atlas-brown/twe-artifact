@@ -12,7 +12,7 @@ namespace Linear
 
 namespace ToWE
 
-open scoped Accordion.Guess WordModel BigConnectives
+open scoped Accordion.Guess FlatModel BigConnectives
 
 variable {Γ : Type} {V : TWE.Vars}
 
@@ -38,7 +38,7 @@ theorem allAtoms_walksRewritten_rewriteWalks (φ : TWE.Formula Γ V) :
 
 variable [Ord Γ] [DecidableEq Γ]
 
-theorem sat_treeWalk_iff (m : WordModel Γ V) {p : TWE.Path Γ V} (hp : p.hasLinearConstants)
+theorem sat_treeWalk_iff (m : FlatModel Γ V) {p : TWE.Path Γ V} (hp : p.hasLinearConstants)
     (τ : TWE.Tree V) (l : V.Loc) :
     m.toTWE ⊨ (τ ⊢ p ⇝ l : TWE.Formula Γ V) ↔
       m.toTWE ⊨ (p ≐ (.loc l : TWE.Path Γ V) : TWE.Formula Γ V) ∧
@@ -78,7 +78,7 @@ theorem sat_treeWalk_iff (m : WordModel Γ V) {p : TWE.Path Γ V} (hp : p.hasLin
         cases tree <;> simp [FileTree.Focus.shape]
   · simp [FileTree.Focus.shape]
 
-theorem sat_positive_treeWalk_iff (m : WordModel Γ V) {P : TWE.Path Γ V}
+theorem sat_positive_treeWalk_iff (m : FlatModel Γ V) {P : TWE.Path Γ V}
     (hP : P.hasLinearConstants) (T : TWE.Tree V) (ℓ : V.Loc) :
     Guess.sat m (rewriteWalks.positive (.atom (.treeWalk P T ℓ))) ↔
       m.toTWE ⊨ (T ⊢ P ⇝ ℓ : TWE.Formula Γ V) := by
@@ -88,10 +88,10 @@ theorem sat_positive_treeWalk_iff (m : WordModel Γ V) {P : TWE.Path Γ V}
     ← sat_toWE_toWord_eq_iff m hP (rfl : (TWE.Path.loc ℓ : TWE.Path Γ V).hasLinearConstants)]
   simp only [rewriteWalks.positive, Guess.sat_any, Guess.sat_and, InjectAtom.inject_guess,
     Guess.sat_atom, List.mem_cons, List.not_mem_nil, or_false, exists_eq_or_imp, exists_eq_left,
-    Atom.sat, Path.evalWord_toWord, WordModel.evalPath, evalWord_empty]
+    Atom.sat, Path.evalWord_toWord, FlatModel.evalPath, evalWord_empty]
   grind
 
-theorem sat_negative_treeWalk_iff (m : WordModel Γ V) {P : TWE.Path Γ V}
+theorem sat_negative_treeWalk_iff (m : FlatModel Γ V) {P : TWE.Path Γ V}
     (hP : P.hasLinearConstants) (T : TWE.Tree V) (ℓ : V.Loc) :
     Guess.sat m (rewriteWalks.negative (.atom (.treeWalk P T ℓ))) ↔
       ¬m.toTWE ⊨ (T ⊢ P ⇝ ℓ : TWE.Formula Γ V) := by
@@ -100,10 +100,10 @@ theorem sat_negative_treeWalk_iff (m : WordModel Γ V) {P : TWE.Path Γ V}
   simp only [not_and_or]
   rw [← not_exists_observesShape_nil_or_absent_iff, ← exists_observesShape_iff,
     ← sat_toWE_toWord_ne_iff m hP (rfl : (TWE.Path.loc ℓ : TWE.Path Γ V).hasLinearConstants)]
-  simp [rewriteWalks.negative, Atom.sat, Path.evalWord_toWord, WordModel.evalPath]
+  simp [rewriteWalks.negative, Atom.sat, Path.evalWord_toWord, FlatModel.evalPath]
   tauto
 
-theorem sat_positive_iff_and_sat_negative_iff (m : WordModel Γ V) {φ : TWE.Formula Γ V}
+theorem sat_positive_iff_and_sat_negative_iff (m : FlatModel Γ V) {φ : TWE.Formula Γ V}
     (hφ : φ.hasLinearConstants) :
     (Guess.sat m (rewriteWalks.positive φ) ↔ m.toTWE ⊨ φ) ∧
       (Guess.sat m (rewriteWalks.negative φ) ↔ ¬m.toTWE ⊨ φ) := by
@@ -129,13 +129,6 @@ theorem sat_positive_iff_and_sat_negative_iff (m : WordModel Γ V) {φ : TWE.For
           have hQ := hpath (p := Q) (by simp [TWE.Formula.paths, TWE.Path.mem_subterms_self])
           exact ⟨by simpa [rewriteWalks.positive, Atom.sat] using sat_toWE_toWord_eq_iff m hP hQ,
             by simpa [rewriteWalks.negative, Atom.sat] using sat_toWE_toWord_ne_iff m hP hQ⟩
-      | pathIsLin P =>
-          have hP := hpath (p := P) (by simp [TWE.Formula.paths, TWE.Path.mem_subterms_self])
-          have h : m.toTWE ⊨ (Lin P : TWE.Formula Γ V) := by
-            change (m.toTWE.evalPath P).Linear
-            rw [evalPath_toTWE m hP]
-            exact Path.linear_descend _
-          simpa [rewriteWalks.positive, rewriteWalks.negative] using h
       | treeWalk P T ℓ =>
           have hP := hpath (p := P) (by simp [TWE.Formula.paths, TWE.Path.mem_subterms_self])
           exact ⟨sat_positive_treeWalk_iff m hP T ℓ, sat_negative_treeWalk_iff m hP T ℓ⟩

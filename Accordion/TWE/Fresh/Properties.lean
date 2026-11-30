@@ -221,7 +221,6 @@ theorem sat_congr [DecidableEq Γ] (h : m ≡[U] m') {φ : Formula Γ V} (hφ : 
       | pathEq p q =>
           obtain ⟨h₁, h₂⟩ := Free.union_subset hφ
           simp only [satAtom, evalPath_congr h h₁, evalPath_congr h h₂]
-      | pathIsLin p => simp only [satAtom, evalPath_congr h hφ]
       | treeWalk p t l =>
           obtain ⟨h₁, h₂⟩ := Free.union_subset hφ
           obtain ⟨h₃, h₄⟩ := Free.union_subset h₁

@@ -12,8 +12,8 @@ namespace Bounded
 
 namespace ToLinear
 
-open scoped Accordion.Formula Linear.ToWE.BigConnectives Linear.ToWE.WordModel
-open Linear.ToWE (WordModel WordModel.evalPath WordModel.evalPath_congr sat_all sat_any)
+open scoped Accordion.Formula Linear.ToWE.BigConnectives Linear.ToWE.FlatModel
+open Linear.ToWE (FlatModel FlatModel.evalPath FlatModel.evalPath_congr sat_all sat_any)
 
 variable {Γ : Type} {V : TWE.Vars}
 
@@ -98,7 +98,7 @@ theorem extends_decomposePath (P : TWE.Path Γ V) (s : FreshState Γ V) (hP : P.
     FreshState.Extends s r.2 ∧ ReadsOn r.2.used (Decomposition.eval · r.1) := by
   have linear : ∀ (U : TWE.Free V) (Q : TWE.Path Γ V), Q.free ⊆ U →
       ReadsOn U (Decomposition.eval · (.linear Q)) :=
-    fun U Q hQ M M' e ↦ congrArg (blocksPath · []) (WordModel.evalPath_congr e hQ)
+    fun U Q hQ M M' e ↦ congrArg (blocksPath · []) (FlatModel.evalPath_congr e hQ)
   induction P generalizing s with
   | nil => exact ⟨FreshState.Extends.refl s, fun _ _ _ ↦ rfl⟩
   | loc ℓ => exact ⟨FreshState.Extends.refl s, linear _ _ hP⟩
@@ -128,10 +128,10 @@ theorem extends_decomposePath (P : TWE.Path Γ V) (s : FreshState Γ V) (hP : P.
       obtain ⟨eN, hN⟩ := extends_normalize _ (hasLinearConstants_decomposePath δ P s) _ hP'
       refine ⟨eP.trans eN, fun M M' e ↦ ?_⟩
       simp only [decomposePath, FreshDefM.run_bind, FreshDefM.run_pure, Decomposition.eval,
-        Decomposition.linear, Decomposition.restWords, WordModel.evalPath]
+        Decomposition.linear, Decomposition.restWords, FlatModel.evalPath]
       exact congrArg (blocksPath · List.nil) (hN M M' e)
 
-theorem decomposePath_sound (P : TWE.Path Γ V) (s : FreshState Γ V) (M : WordModel Γ V)
+theorem decomposePath_sound (P : TWE.Path Γ V) (s : FreshState Γ V) (M : FlatModel Γ V)
     (h : FreshState.Holds M ((decomposePath δ P).run s).2) :
     ((decomposePath δ P).run s).1.eval M = (sourceModel δ M).evalPath P := by
   induction P generalizing s with
@@ -158,7 +158,7 @@ theorem decomposePath_sound (P : TWE.Path Γ V) (s : FreshState Γ V) (M : WordM
       rfl
 
 theorem length_rest_decomposePath (P : TWE.Path Γ V) {U : TWE.Free V} (hP : P.free ⊆ U)
-    (hδ : δ.free ⊆ U) (M : WordModel Γ V) :
+    (hδ : δ.free ⊆ U) (M : FlatModel Γ V) :
     ((decomposePath δ P).start U).1.rest.length =
       ((sourceModel δ M).evalPath P).nonlinearCount := by
   obtain ⟨M', e, h⟩ := (extends_decomposePath δ P ⟨U, []⟩ hP hδ).1.exists_model M
@@ -168,15 +168,15 @@ theorem length_rest_decomposePath (P : TWE.Path Γ V) {U : TWE.Free V} (hP : P.f
 
 end Decompose
 
-theorem sat_blockEquations [Ord Γ] [DecidableEq Γ] (M : WordModel Γ V)
+theorem sat_blockEquations [Ord Γ] [DecidableEq Γ] (M : FlatModel Γ V)
     {bs bs' : List (TWE.Path Γ V)} (h : ∀ B ∈ bs, B.hasLinearConstants)
     (h' : ∀ B ∈ bs', B.hasLinearConstants) :
     (M.toTWE ⊨ (⋀ B ∈ bs.zip bs', B.1 ≐ B.2 : TWE.Formula Γ V) ↔
-      ∀ B ∈ bs.zip bs', WordModel.evalPath M B.1 = WordModel.evalPath M B.2) ∧
+      ∀ B ∈ bs.zip bs', FlatModel.evalPath M B.1 = FlatModel.evalPath M B.2) ∧
     (M.toTWE ⊨ (⋁ B ∈ bs.zip bs', ∼(B.1 ≐ B.2) : TWE.Formula Γ V) ↔
-      ∃ B ∈ bs.zip bs', WordModel.evalPath M B.1 ≠ WordModel.evalPath M B.2) := by
+      ∃ B ∈ bs.zip bs', FlatModel.evalPath M B.1 ≠ FlatModel.evalPath M B.2) := by
   have hB : ∀ B ∈ bs.zip bs',
-      (M.toTWE.satAtom (.pathEq B.1 B.2) ↔ WordModel.evalPath M B.1 = WordModel.evalPath M B.2) :=
+      (M.toTWE.satAtom (.pathEq B.1 B.2) ↔ FlatModel.evalPath M B.1 = FlatModel.evalPath M B.2) :=
     fun B hB ↦ satAtom_pathEq M (h _ (List.of_mem_zip hB).1) (h' _ (List.of_mem_zip hB).2)
   refine ⟨?_, ?_⟩
   · rw [sat_all]
@@ -200,7 +200,6 @@ theorem definitions_subset_translate (b : Bool) (φ : TWE.Formula Γ V) (s : Fre
       | pathEq P Q =>
           cases b <;> exact List.Subset.trans (definitions_subset_decomposePath δ P s)
             (definitions_subset_decomposePath δ Q _)
-      | pathIsLin P => cases b <;> exact definitions_subset_decomposePath δ P s
       | treeWalk P T ℓ =>
           cases b <;> exact List.Subset.trans (definitions_subset_decomposePath δ P s)
             (definitions_subset_normalize _ _)
@@ -226,7 +225,6 @@ theorem extends_translate (b : Bool) (φ : TWE.Formula Γ V) (s : FreshState Γ 
           cases b <;> exact e.trans (extends_decomposePath δ Q _
             (Free.Subset.trans (Free.union_subset hφ).2 e.used_subset)
             (Free.Subset.trans hδ e.used_subset)).1
-      | pathIsLin P => cases b <;> exact (extends_decomposePath δ P s hφ hδ).1
       | treeWalk P T ℓ =>
           have e := extends_decomposePath δ P s
             (Free.union_subset (Free.union_subset hφ).1).2 hδ
@@ -237,7 +235,7 @@ theorem extends_translate (b : Bool) (φ : TWE.Formula Γ V) (s : FreshState Γ 
 variable [Std.TransOrd Γ] [Std.LawfulEqOrd Γ]
 
 theorem translate_sound (b : Bool) (φ : TWE.Formula Γ V) (s : FreshState Γ V)
-    (M : WordModel Γ V) (h : FreshState.Holds M ((translate δ b φ).run s).2) :
+    (M : FlatModel Γ V) (h : FreshState.Holds M ((translate δ b φ).run s).2) :
     M.toTWE ⊨ ((translate δ b φ).run s).1 ↔ ((sourceModel δ M ⊨ φ) ↔ b) := by
   induction φ generalizing b s with
   | top | bot => cases b <;> simp [translate]
@@ -259,14 +257,6 @@ theorem translate_sound (b : Bool) (φ : TWE.Formula Γ V) (s : FreshState Γ V)
               (hasLinearConstants_decomposePath δ Q ((decomposePath δ P).run s).2).blocks
             simp only [Accordion.Formula.sat, TWE.Model.sat_iff_satAtom, TWE.Model.satAtom, ← hP,
               ← hQ, Decomposition.eval_eq_iff]
-            split_ifs <;> simp_all
-      | pathIsLin P =>
-          cases b <;> simp only [translate, FreshDefM.run_bind, FreshDefM.run_pure] at h ⊢
-          all_goals
-            simp only [Accordion.Formula.sat, TWE.Model.sat_iff_satAtom, TWE.Model.satAtom,
-              ← decomposePath_sound δ P s M h, Accordion.Path.linear_iff_nonlinearCount_eq_zero,
-              Decomposition.eval, nonlinearCount_blocksPath, Decomposition.restWords,
-              List.length_map]
             split_ifs <;> simp_all
       | treeWalk P T ℓ =>
           cases b <;> simp only [translate, FreshDefM.run_bind, FreshDefM.run_pure] at h ⊢
@@ -351,9 +341,6 @@ theorem hasLinearConstants_translate (b : Bool) (φ : TWE.Formula Γ V) (s : Fre
                   List.all_eq_true]
                 intro B hB
                 simp [hP _ (List.of_mem_zip hB).1, hQ _ (List.of_mem_zip hB).2]
-      | pathIsLin P =>
-          cases b <;> simp only [translate, FreshDefM.run_bind, FreshDefM.run_pure] <;>
-            exact ⟨hasLinearConstants_definitions_decomposePath δ P s hs, by split_ifs <;> rfl⟩
       | treeWalk P T ℓ =>
           cases b <;> simp only [translate, FreshDefM.run_bind, FreshDefM.run_pure] <;>
             refine ⟨hasLinearConstants_normalize _ (hasLinearConstants_decomposePath δ P s) _
@@ -375,9 +362,9 @@ theorem exists_sat_linearTranslation_iff [Ord Γ] [Std.TransOrd Γ] [Std.LawfulE
     [DecidableEq Γ]
     [TWE.Vars.Comparable V] [TWE.Vars.Fresh V] (δ : VariableDecomposition V)
     (φ : TWE.Formula Γ V) :
-    (∃ M : WordModel Γ V, M.toTWE ⊨ linearTranslation δ φ) ↔
-      ∃ M : WordModel Γ V, sourceModel δ M ⊨ φ := by
-  have sat : ∀ M : WordModel Γ V, M.toTWE ⊨ linearTranslation δ φ ↔
+    (∃ M : FlatModel Γ V, M.toTWE ⊨ linearTranslation δ φ) ↔
+      ∃ M : FlatModel Γ V, sourceModel δ M ⊨ φ := by
+  have sat : ∀ M : FlatModel Γ V, M.toTWE ⊨ linearTranslation δ φ ↔
       FreshState.Holds M ((translate δ true φ).run ⟨φ.free ∪ δ.free, []⟩).2 ∧
         M.toTWE ⊨ ((translate δ true φ).run ⟨φ.free ∪ δ.free, []⟩).1 :=
     fun M ↦ by simp [linearTranslation, FreshDefM.start, FreshState.Holds]

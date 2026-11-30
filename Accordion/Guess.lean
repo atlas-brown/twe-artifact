@@ -6,7 +6,7 @@ public import Mathlib.Data.List.Basic
 
 namespace Accordion
 
-/-- A nondeterministic computation that produces one `α` per run (§6): `any p` says whether some
+/-- A nondeterministic computation that produces one `α` per run: `any p` says whether some
 run's result passes `p`, and the results, which are those of some list, are never collected. -/
 structure Guess (α : Type) where
   any : (α → Bool) → Bool
